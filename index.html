@@ -149,7 +149,7 @@ nav button[aria-current=true]{background:var(--lime);color:var(--ink)}
 </section>
 
 <style>
-#reveal{position:fixed;inset:0;z-index:50;background:#000d;display:grid;place-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom));overflow-y:auto;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#reveal{--cover:#c6ff00;position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--cover) 55%,transparent) 0,#000e 68%);transition:background .6s;display:grid;place-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom));overflow-y:auto;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #reveal[hidden]{display:none}
 .rv{width:min(100%,440px);text-align:center;position:relative}
 .burst{position:relative;margin:0 auto -18px;width:min(62vw,30vh,260px);aspect-ratio:1;display:grid;place-items:center;animation:boom .55s cubic-bezier(.2,1.6,.4,1)}
@@ -159,7 +159,7 @@ nav button[aria-current=true]{background:var(--lime);color:var(--ink)}
 .no .burst svg{fill:var(--pink)}.no .burst b{color:var(--ink);-webkit-text-stroke:0}
 @keyframes boom{0%{transform:scale(.2) rotate(-20deg);opacity:0}100%{transform:none;opacity:1}}
 @keyframes rot{to{transform:rotate(360deg)}}
-.flip{background:var(--paper);color:var(--ink);border-radius:22px;padding:12px 16px 14px;position:relative;animation:up .5s .15s both cubic-bezier(.2,1.3,.4,1)}
+.flip{box-shadow:0 0 0 4px var(--cover),0 0 60px color-mix(in srgb,var(--cover) 60%,transparent);background:var(--paper);color:var(--ink);border-radius:22px;padding:12px 16px 14px;position:relative;animation:up .5s .15s both cubic-bezier(.2,1.3,.4,1)}
 @keyframes up{0%{transform:translateY(60px) rotateX(70deg);opacity:0}100%{transform:none;opacity:1}}
 .flip img{width:min(84px,11vh);height:min(84px,11vh);border-radius:12px;object-fit:cover;margin-top:-44px;box-shadow:0 10px 30px #0008;background:#222}
 .flip .y{font:400 clamp(48px,9vh,76px)/1 Anton,sans-serif;margin-top:2px}
@@ -185,6 +185,11 @@ nav button[aria-current=true]{background:var(--lime);color:var(--ink)}
       <img id="crewposter" alt="" hidden style="display:block;width:100%;height:auto;max-height:22vh;object-fit:cover;border-radius:14px;margin:6px 0 4px;box-shadow:none">
       <div class="y" id="ryear"></div>
       <div id="rown" hidden><span class="tag">★ Eigen werk</span></div>
+      <div id="story" hidden style="text-align:left;background:#fff;border-left:4px solid var(--pink);border-radius:10px;padding:8px 12px;margin:8px 0 2px;font-size:14px;line-height:1.35">
+        <div id="storytxt" style="white-space:pre-wrap"></div>
+        <textarea id="storyedit" hidden rows="3" placeholder="Bijv. gemaakt op zolder in 2010, eerste keer gedraaid op…" style="width:100%;font:inherit;font-size:16px;border:1px solid #ccc;border-radius:8px;padding:8px;margin-top:4px"></textarea>
+        <button id="storybtn" style="min-height:34px;padding:4px 12px;font-size:12px;margin-top:6px;background:var(--ink);color:#fff">✎ Verhaal toevoegen</button>
+      </div>
       <h3 id="rtitle"></h3><p id="rartist"></p>
       <p class="muted" id="rverdict" style="color:#555"></p>
       <div id="rguess" style="margin-top:10px;font-size:14px"></div>
@@ -259,6 +264,7 @@ nav button[aria-current=true]{background:var(--lime);color:var(--ink)}
     <p class="muted" style="margin:14px 0 6px">Waar begint de plaat?</p>
     <div class="row" id="modes"><button data-mode="begin">Begin</button><button data-mode="intro">Na de intro</button><button data-mode="mid">🔥 Drop-modus</button></div>
     <p class="muted" style="margin:6px 0 0" id="modeinfo"></p>
+    <div class="row" style="margin-top:12px"><label class="muted" style="flex:1" for="autoon">Volgende plaat start meteen</label><input type="checkbox" id="autoon" style="width:28px;height:28px"></div>
     <div class="row" style="margin-top:12px"><label class="muted" style="flex:1" for="soundon">Geluid &amp; MC-stem aan</label><input type="checkbox" id="soundon" style="width:28px;height:28px"></div>
     <div class="row" style="margin-top:12px"><label class="muted" style="flex:1" for="stealon">Steel-ronde aan</label><input type="checkbox" id="stealon" style="width:28px;height:28px"></div>
   </div>
@@ -272,7 +278,7 @@ nav button[aria-current=true]{background:var(--lime);color:var(--ink)}
       <p class="muted" style="margin:4px 0 8px" id="crewinfo">Sick Individuals, Bass Robbers, Toby Traxx en Multiplayers worden bij elk spel uit Spotify gehaald.</p>
       <div class="row"><label for="crewN" class="muted" style="flex:1">Crew-platen per potje</label><input id="crewN" inputmode="numeric" style="width:80px;text-align:center"></div>
       <button id="crewload" style="margin-top:10px">Crew nu ophalen</button>
-      <details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Bekijk en corrigeer de crew-platen</summary><div class="deck" id="crewlist"></div></details>
+      <details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Bekijk en corrigeer de crew-platen · ✎ = verhaal toevoegen</summary><div class="deck" id="crewlist"></div></details>
     </div>
     <div class="deck" id="decklist"></div>
     <button id="resetdeck" style="margin-top:10px">Standaardkrat terug</button>
@@ -346,6 +352,17 @@ function sfx(n,delay=0,vol=1){if(S.sound===false||!AC||!BUF[n])return;try{AC.res
 addEventListener('pointerdown',unlockAudio,{capture:true});
 function suspense(ms){return new Promise(res=>{const el=$('suspense'),c=$('suscount');let n=3;c.textContent=n;el.hidden=false;
   const iv=setInterval(()=>{n--;if(n>0)c.textContent=n},ms/3);setTimeout(()=>{clearInterval(iv);el.hidden=true;res()},ms)})}
+const storyKey=t=>t.uri||(t.artist+'|'+t.title).toLowerCase();
+let coverFor=null;
+function coverColor(t){if(coverFor===t.img)return;coverFor=t.img;const el=$('reveal');
+  const act=t.own?ACT(t.artist):null,src=act?'crew/'+act+'.jpg':t.img;
+  if(!src){el.style.setProperty('--cover','#c6ff00');return}
+  const im=new Image();im.crossOrigin='anonymous';
+  im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(im,0,0,24,24);
+    const d=x.getImageData(0,0,24,24).data;let best=null,bs=-1;
+    for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx?(mx-mn)/mx:0,score=sat*mx;if(score>bs){bs=score;best=[r,g,b]}}
+    if(best&&bs>40)el.style.setProperty('--cover',`rgb(${best.join(',')})`);else el.style.setProperty('--cover','#c6ff00')}catch(e){el.style.setProperty('--cover','#c6ff00')}};
+  im.onerror=()=>el.style.setProperty('--cover','#c6ff00');im.src=src}
 function revealSounds(){const g=S.g;
   if(g.ok||g.stoleOk){sfx('horn');sfx('v_biem',.35)}else{sfx('boo');sfx('v_boe',.4,1)}
   if(g.bonus){sfx('siren',2.2,.8);sfx('v_own',2.6)}
@@ -597,7 +614,10 @@ function render(){
     $('bword').textContent=(g.ok||g.stoleOk)?'BIEM!':'BOE!';$('bsub').hidden=g.ok||g.stoleOk;
     $('art').src=t.img||'';$('art').style.visibility=t.img?'visible':'hidden';
     $('ryear').textContent=t.year;$('rtitle').textContent=t.title;$('rartist').textContent=t.artist;
-    $('rown').hidden=!t.own;const act=t.own?ACT(t.artist):null;$('crewposter').hidden=!act;if(act)$('crewposter').src='crew/'+act+'.jpg';$('art').style.display=act?'none':'';
+    $('rown').hidden=!t.own;
+    {const k=storyKey(t),st=(S.stories||{})[k]||'';$('story').hidden=!t.own;$('storytxt').textContent=st;$('storytxt').hidden=!st;
+     if(document.activeElement!==$('storyedit')){$('storyedit').hidden=true;$('storybtn').textContent=st?'✎ Aanpassen':'✎ Verhaal toevoegen'}}
+    coverColor(t);const act=t.own?ACT(t.artist):null;$('crewposter').hidden=!act;if(act)$('crewposter').src='crew/'+act+'.jpg';$('art').style.display=act?'none':'';
     const thief=g.stealer!=null?g.players[g.stealer].name:null;
     $('rverdict').textContent=g.ok?'Kaart is voor '+p.name+(g.winner?' — en dat is de winst!':'')+(thief?' ('+thief+' stal tevergeefs)':''):g.stoleOk?thief+' jat de kaart van '+p.name+'!'+(g.winner?' En wint!':''):'Kaart gaat terug de krat in.'+(thief?' Ook '+thief+' zat ernaast.':'');
     $('rbonus').hidden=!g.bonus;
@@ -628,12 +648,12 @@ function renderSetup(){
   $('playerlist').innerHTML=S.names.map((n,i)=>`<span style="display:inline-flex;align-items:center;gap:6px;background:#222;border-radius:999px;padding:4px 4px 4px 4px"><button data-avp="${i}" style="padding:0;min-height:0;background:none" aria-label="Foto voor ${esc(n)}">${avHTML(n)}</button><b style="padding:0 4px">${esc(n)}</b><button data-delp="${i}" style="min-height:34px;padding:2px 10px" aria-label="Verwijder ${esc(n)}">✕</button></span>`).join('');
   document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));
   $('modeinfo').textContent={begin:'Vanaf de eerste seconde.',intro:'Vanaf 0:30, de DJ-intro overgeslagen.',mid:'Ergens midden in de plaat, rond de drop. Sneller en lastiger!'}[S.mode];
-  $('stealon').checked=!!S.steal;$('soundon').checked=S.sound!==false;
+  $('stealon').checked=!!S.steal;$('soundon').checked=S.sound!==false;$('autoon').checked=S.autoplay!==false;
 
   if(S.deviceName&&!$('devices').children.length)$('devices').innerHTML=`<span class="muted">Gekozen: <b>${esc(S.deviceName)}</b></span>`;
   const ys=S.tracks.map(t=>t.year).filter(Boolean);
   $('deckinfo').textContent=S.tracks.length+' platen'+(ys.length?', '+Math.min(...ys)+'–'+Math.max(...ys):'')+'. Wijzigingen tellen vanaf het volgende spel.';
-  if(!(a&&a.closest&&a.closest('#crewlist')))$('crewlist').innerHTML=(S.crew?.list||[]).slice().sort((x,y)=>x.year-y.year).map(t=>`<div><input inputmode="numeric" data-cy="${esc(t.uri)}" value="${t.year}" aria-label="Jaar ${esc(t.title)}"><span>${esc(t.artist)} – ${esc(t.title)}</span><span></span></div>`).join('')||'<p class="muted">Nog niet opgehaald.</p>';
+  if(!(a&&a.closest&&a.closest('#crewlist')))$('crewlist').innerHTML=(S.crew?.list||[]).slice().sort((x,y)=>x.year-y.year).map(t=>`<div><input inputmode="numeric" data-cy="${esc(t.uri)}" value="${t.year}" aria-label="Jaar ${esc(t.title)}"><span>${esc(t.artist)} – ${esc(t.title)}${(S.stories||{})[storyKey(t)]?' 📖':''}</span><button data-story="${esc(t.uri)}" aria-label="Verhaal">✎</button></div>`).join('')||'<p class="muted">Nog niet opgehaald.</p>';
   if(a&&a.closest&&a.closest('#decklist'))return;
   $('decklist').innerHTML=S.tracks.map((t,i)=>({t,i})).sort((a,b)=>(a.t.year||9999)-(b.t.year||9999)).map(({t,i})=>`<div><input inputmode="numeric" data-year="${i}" value="${t.year||''}" placeholder="?" aria-label="Jaar ${esc(t.title)}"><span${t.own?' style="color:var(--pink);font-weight:900"':''}>${esc(t.artist)} – ${esc(t.title)}${t.missing?' <span class="muted">(niet gevonden)</span>':''}</span><button data-delt="${i}" aria-label="Verwijder">✕</button></div>`).join('');
 }
@@ -646,6 +666,8 @@ document.addEventListener('click',e=>{
   if(b.dataset.gb!=null){const g=S.g,k=+b.dataset.gb,q=g.players[k];g.gb=g.gb||{};const old=g.gb[k]||0,nw=(old+1)%3;q.coins+=nw-old;g.gb[k]=nw;save();render();return}
   if(b.dataset.stealer!=null){S.g.stealer=+b.dataset.stealer;save();render();return}
   if(b.dataset.sslot!=null){S.g.sslot=+b.dataset.sslot;save();render();return}
+  if(b.dataset.story!=null){const t=(S.crew?.list||[]).find(x=>x.uri===b.dataset.story);if(!t)return;S.stories=S.stories||{};const k=storyKey(t);
+    const v=prompt('Verhaal bij '+t.title+' (leeg = weghalen)',S.stories[k]||'');if(v===null)return;if(v.trim())S.stories[k]=v.trim();else delete S.stories[k];save();render();return}
   if(b.dataset.avp!=null){avFor=+b.dataset.avp;$('avfile').click();return}
   if(b.dataset.delp!=null){S.names.splice(+b.dataset.delp,1);save();render();return}
   if(b.dataset.delt!=null){if(S.g&&!S.g.winner)return status('Verwijderen kan als er geen spel bezig is.',1);S.tracks.splice(+b.dataset.delt,1);save();render();return}
@@ -663,7 +685,12 @@ $('restartno').onclick=()=>{$('restartask').hidden=true};
 $('restartyes').onclick=()=>{$('restartask').hidden=true;stop();S.g=null;save();render();document.querySelector('[data-tab=game]').click();status('Nieuw spel: druk op Drop de eerste plaat')};
 $('gorestart').onclick=()=>{document.querySelector('[data-tab=scores]').click();$('restartask').hidden=false;$('restartask').scrollIntoView({behavior:'smooth',block:'center'})};
 
-$('nextturn').onclick=()=>{replaying=false;$('replay').textContent='▶ Nog eens luisteren';nextTurn()};
+$('storybtn').onclick=()=>{const ed=$('storyedit'),t=T(S.g.cur),k=storyKey(t);S.stories=S.stories||{};
+  if(ed.hidden){ed.value=S.stories[k]||'';ed.hidden=false;$('storybtn').textContent='✓ Opslaan';ed.focus();return}
+  const v=ed.value.trim();if(v)S.stories[k]=v;else delete S.stories[k];ed.hidden=true;save();render();status('Verhaal bewaard ✓')};
+$('nextturn').onclick=async()=>{replaying=false;$('replay').textContent='▶ Nog eens luisteren';nextTurn();
+  // 4: volgende plaat start meteen
+  if(S.g&&!S.g.winner&&S.g.cur!=null&&S.autoplay!==false)play()};
 $('coin').onclick=()=>{const g=S.g;g.players[g.turn].coins++;g.coined=true;save();render();status('+1 munt voor '+g.players[g.turn].name)};
 $('trade').onclick=()=>{const g=S.g;if(!g||g.winner)return;const p=g.players[g.turn];
   if(p.coins<3)return status(p.name+' heeft nog geen 3 munten.',1);
@@ -683,6 +710,7 @@ $('crewload').onclick=async e=>{const b=e.target;b.disabled=true;b.textContent='
 $('gmodes').onclick=e=>{const m=e.target.closest('button')?.dataset.gm;if(m){S.gm=m;save();render()}};
 $('modes').onclick=e=>{const m=e.target.closest('button')?.dataset.mode;if(m){S.mode=m;save();render()}};
 $('stealon').onchange=e=>{S.steal=e.target.checked;save()};
+$('autoon').onchange=e=>{S.autoplay=e.target.checked;save()};
 $('soundon').onchange=e=>{S.sound=e.target.checked;save();if(S.sound){unlockAudio();sfx('horn')}};
 let avFor=null;
 $('avfile').onchange=e=>{const f=e.target.files[0];if(!f||avFor==null)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),m=Math.min(img.width,img.height);x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,96,96);S.av[S.names[avFor]]=c.toDataURL('image/jpeg',.7);URL.revokeObjectURL(img.src);save();render()};img.src=URL.createObjectURL(f);e.target.value=''};
