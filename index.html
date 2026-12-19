@@ -182,6 +182,7 @@ nav button[aria-current=true]{background:var(--lime);color:var(--ink)}
     <p id="bsub" hidden style="margin:-6px 0 8px;font:400 22px/1 Anton,sans-serif;color:var(--pink);letter-spacing:1px">AAAAH FOUT!</p>
     <div class="flip">
       <img id="art" alt="">
+      <img id="crewposter" alt="" hidden style="display:block;width:100%;height:auto;max-height:22vh;object-fit:cover;border-radius:14px;margin:6px 0 4px;box-shadow:none">
       <div class="y" id="ryear"></div>
       <div id="rown" hidden><span class="tag">★ Eigen werk</span></div>
       <h3 id="rtitle"></h3><p id="rartist"></p>
@@ -325,8 +326,9 @@ if(S.g&&!S.g.list)S.g=null;
 if(S.g&&!S.g.log)S.g.log=[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 S.av=S.av||{};S.gm=S.gm||'solo';if(!S.room)S.room=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');S.mode=S.mode||(S.offset?'intro':'begin');if(S.steal==null)S.steal=true;
+const ACT=t=>{const x=(t||'').toLowerCase();return /sick individuals|^sick|^si$/.test(x)?'si':/bass robbers/.test(x)?'br':/toby/.test(x)?'tt':null};
 const AVC=['#ff2d7a','#c6ff00','#3fd0ff','#ff9f1c','#b388ff','#ffffff'];
-function avHTML(name,big){const v=S.av[name];const i=[...name].reduce((a,c)=>a+c.charCodeAt(0),0)%AVC.length;
+function avHTML(name,big){const a=ACT(name),v=S.av[name]||(a?'crew/'+a+'.jpg':null);const i=[...name].reduce((a,c)=>a+c.charCodeAt(0),0)%AVC.length;
   return `<span class="av${big?' big':''}" style="background:${AVC[i]};color:${i===1||i===5?'#0b0b0b':'#fff'}">${v?`<img src="${esc(v)}" alt="">`:esc([...name][0]?.toUpperCase()||'?')}</span>`}
 /* ---------- geluid: Higgsfield-effecten + MC Holden ---------- */
 const SFX=['riser','horn','boo','siren','heist','cheer','v_intro','v_biem','v_boe','v_steal','v_own','v_champ','v_next'];
@@ -586,7 +588,7 @@ function render(){
     $('bword').textContent=(g.ok||g.stoleOk)?'BIEM!':'BOE!';$('bsub').hidden=g.ok||g.stoleOk;
     $('art').src=t.img||'';$('art').style.visibility=t.img?'visible':'hidden';
     $('ryear').textContent=t.year;$('rtitle').textContent=t.title;$('rartist').textContent=t.artist;
-    $('rown').hidden=!t.own;
+    $('rown').hidden=!t.own;const act=t.own?ACT(t.artist):null;$('crewposter').hidden=!act;if(act)$('crewposter').src='crew/'+act+'.jpg';$('art').style.display=act?'none':'';
     const thief=g.stealer!=null?g.players[g.stealer].name:null;
     $('rverdict').textContent=g.ok?'Kaart is voor '+p.name+(g.winner?' — en dat is de winst!':'')+(thief?' ('+thief+' stal tevergeefs)':''):g.stoleOk?thief+' jat de kaart van '+p.name+'!'+(g.winner?' En wint!':''):'Kaart gaat terug de krat in.'+(thief?' Ook '+thief+' zat ernaast.':'');
     $('rbonus').hidden=!g.bonus;
