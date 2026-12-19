@@ -168,6 +168,14 @@ nav button[aria-current=true]{background:var(--lime);color:var(--ink)}
 .flip h3{font:900 20px/1.2 Archivo,system-ui,sans-serif;margin-top:4px}
 .flip p{margin:4px 0 0;font-weight:700}
 </style>
+<style>
+#suspense{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#000;animation:strobe .18s steps(2) infinite}
+#suspense[hidden]{display:none}
+#suspense b{font:400 min(60vw,48vh)/1 Anton,sans-serif;color:var(--lime);transform:skew(-8deg);animation:zoom .9s ease-in infinite}
+@keyframes strobe{50%{background:#111}}
+@keyframes zoom{0%{transform:skew(-8deg) scale(.6);opacity:.3}80%{opacity:1}100%{transform:skew(-8deg) scale(1.15)}}
+</style>
+<div id="suspense" hidden aria-live="polite"><b id="suscount">3</b></div>
 <div id="reveal" hidden>
   <div class="rv" id="rvbox">
     <div class="burst"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon id="star" points=""/></svg><b id="bword">BIEM!</b></div>
@@ -250,6 +258,7 @@ nav button[aria-current=true]{background:var(--lime);color:var(--ink)}
     <p class="muted" style="margin:14px 0 6px">Waar begint de plaat?</p>
     <div class="row" id="modes"><button data-mode="begin">Begin</button><button data-mode="intro">Na de intro</button><button data-mode="mid">🔥 Drop-modus</button></div>
     <p class="muted" style="margin:6px 0 0" id="modeinfo"></p>
+    <div class="row" style="margin-top:12px"><label class="muted" style="flex:1" for="soundon">Geluid &amp; MC-stem aan</label><input type="checkbox" id="soundon" style="width:28px;height:28px"></div>
     <div class="row" style="margin-top:12px"><label class="muted" style="flex:1" for="stealon">Steel-ronde aan</label><input type="checkbox" id="stealon" style="width:28px;height:28px"></div>
   </div>
   <div class="card step">
@@ -319,9 +328,21 @@ S.av=S.av||{};S.gm=S.gm||'solo';if(!S.room)S.room=Array.from({length:4},()=>'ABC
 const AVC=['#ff2d7a','#c6ff00','#3fd0ff','#ff9f1c','#b388ff','#ffffff'];
 function avHTML(name,big){const v=S.av[name];const i=[...name].reduce((a,c)=>a+c.charCodeAt(0),0)%AVC.length;
   return `<span class="av${big?' big':''}" style="background:${AVC[i]};color:${i===1||i===5?'#0b0b0b':'#fff'}">${v?`<img src="${esc(v)}" alt="">`:esc([...name][0]?.toUpperCase()||'?')}</span>`}
-function siren(){try{const C=new (window.AudioContext||window.webkitAudioContext)(),o=C.createOscillator(),g=C.createGain();o.type='sawtooth';o.connect(g);g.connect(C.destination);g.gain.value=.12;
-  const t=C.currentTime;for(let k=0;k<3;k++){o.frequency.setValueAtTime(520,t+k*.5);o.frequency.linearRampToValueAtTime(1150,t+k*.5+.25);o.frequency.linearRampToValueAtTime(520,t+k*.5+.5)}
-  g.gain.setValueAtTime(.12,t+1.4);g.gain.linearRampToValueAtTime(0,t+1.6);o.start(t);o.stop(t+1.65)}catch(e){}}
+/* ---------- geluid: Higgsfield-effecten + MC Holden ---------- */
+const SFX=['riser','horn','boo','siren','heist','cheer','v_intro','v_biem','v_boe','v_steal','v_own','v_champ','v_next'];
+let AC=null;const BUF={};
+function unlockAudio(){if(AC){AC.resume?.();return}
+  try{AC=new (window.AudioContext||window.webkitAudioContext)();
+    const k=AC.createBufferSource();k.buffer=AC.createBuffer(1,1,22050);k.connect(AC.destination);k.start(0);
+    SFX.forEach(n=>fetch('sfx/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(d=>BUF[n]=d).catch(()=>{}))}catch(e){}}
+function sfx(n,delay=0,vol=1){if(S.sound===false||!AC||!BUF[n])return;try{AC.resume?.();const s=AC.createBufferSource(),g=AC.createGain();s.buffer=BUF[n];g.gain.value=vol;s.connect(g);g.connect(AC.destination);s.start(AC.currentTime+delay)}catch(e){}}
+addEventListener('pointerdown',unlockAudio,{capture:true});
+function suspense(ms){return new Promise(res=>{const el=$('suspense'),c=$('suscount');let n=3;c.textContent=n;el.hidden=false;
+  const iv=setInterval(()=>{n--;if(n>0)c.textContent=n},ms/3);setTimeout(()=>{clearInterval(iv);el.hidden=true;res()},ms)})}
+function revealSounds(){const g=S.g;
+  if(g.ok||g.stoleOk){sfx('horn');sfx('v_biem',.35)}else{sfx('boo');sfx('v_boe',.4,1)}
+  if(g.bonus){sfx('siren',2.2,.8);sfx('v_own',2.6)}
+  if(g.winner){sfx('cheer',g.bonus?5.5:2.6);sfx('v_champ',g.bonus?6:3)}}
 function status(msg,err){const s=$('status');s.textContent=msg||'';s.className=msg?('show'+(err?' err':'')):'';if(msg&&!err)setTimeout(()=>{if(s.textContent===msg)s.className=''},4000)}
 
 /* ---------- equalizer + starburst ---------- */
@@ -476,6 +497,7 @@ async function newGame(){
   S.g={list,players:S.names.map(n=>({name:n,cards:[],coins:2})),deck:shuffle(list.map((_,i)=>i)),turn:0,cur:null,phase:'play',slot:null,ok:null,newCard:null,winner:null,log:[]};
   if(!S.room)S.room=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
   S.g.players.forEach(p=>{const c=draw();if(c!=null)p.cards.push(c)});
+  sfx('v_intro');
   nextCard();
 }
 function nextCard(){const g=S.g;g.rid=(g.rid||0)+1;g.gb={};g.cur=draw();g.phase='play';g.slot=null;g.ok=null;g.newCard=null;g.coined=false;g.pos=null;g.stealer=null;g.sslot=null;g.stoleOk=false;g.bonus=false;if(g.cur==null)g.winner=leader().name;save();render()}
@@ -484,7 +506,7 @@ function fits(cards,i,y){const lo=i>0?T(cards[i-1]).year:-Infinity,hi=i<cards.le
 function placeCard(){
   const g=S.g;
   const canSteal=S.steal&&g.players.some((q,k)=>k!==g.turn&&q.coins>0);
-  if(canSteal){g.phase='steal';const el=g.players.map((q,k)=>k!==g.turn&&q.coins>0?k:-1).filter(k=>k>=0);g.stealer=el.length===1?el[0]:null;g.sslot=null;save();render();setTimeout(()=>$('stealbox').scrollIntoView({behavior:'smooth',block:'start'}),50);return}
+  if(canSteal){g.phase='steal';const el=g.players.map((q,k)=>k!==g.turn&&q.coins>0?k:-1).filter(k=>k>=0);g.stealer=el.length===1?el[0]:null;g.sslot=null;save();render();sfx('heist');sfx('v_steal',.5);setTimeout(()=>$('stealbox').scrollIntoView({behavior:'smooth',block:'start'}),50);return}
   finalize();
 }
 let finalizing=false;
@@ -504,8 +526,8 @@ async function finalize(){
     if(r.cards.length>=S.goal)g.winner=r.name}
   g.log.push({p:g.turn,c:g.cur,ok:g.ok,s:g.stealer,so:g.stoleOk});
   const L=(g.ok||g.stoleOk)?WIN:LOSE;g.word=L[0];
-  if(g.bonus)siren();
-  g.phase='reveal';save();stop();render();
+  g.phase='reveal';save();stop();
+  if(S.sound!==false&&AC&&BUF.riser){sfx('riser');await suspense(2900);render();revealSounds()}else{render();revealSounds()}
 }
 function recapData(){const g=S.g,P=g.players,era=y=>y<=2010?'Sneakerz-tijd (t/m 2010)':y<=2014?'Big Room (2011–2014)':'Daarna (2015–nu)';
   const st=P.map(()=>({ok:0,n:0,steal:0,own:0,era:{}}));
@@ -516,7 +538,7 @@ function recapData(){const g=S.g,P=g.players,era=y=>y<=2010?'Sneakerz-tijd (t/m 
   const best=f=>{let k=-1,v=0;st.forEach((x,i)=>{const n=f(x);if(n>v){v=n;k=i}});return k<0?null:P[k].name+' ('+v+')'};
   const eras=['Sneakerz-tijd (t/m 2010)','Big Room (2011–2014)','Daarna (2015–nu)'].map(e=>[e,best(x=>x.era[e]||0)]);
   return{acc:P.map((p,i)=>[p.name,st[i].ok,st[i].n]),eras,steal:best(x=>x.steal),own:best(x=>x.own),missed:missed.slice(-6)}}
-function nextTurn(){const g=S.g;if(g.winner){g.phase='done';save();render();return}g.turn=(g.turn+1)%g.players.length;nextCard()}
+function nextTurn(){const g=S.g;if(!g.winner&&(g.rid||0)%3===2)sfx('v_next',0,.9);if(g.winner){g.phase='done';save();render();return}g.turn=(g.turn+1)%g.players.length;nextCard()}
 
 const WIN=['BIEM!'],LOSE=['BOE!'];
 function tlHTML(p,interactive,hl){
@@ -595,7 +617,7 @@ function renderSetup(){
   $('playerlist').innerHTML=S.names.map((n,i)=>`<span style="display:inline-flex;align-items:center;gap:6px;background:#222;border-radius:999px;padding:4px 4px 4px 4px"><button data-avp="${i}" style="padding:0;min-height:0;background:none" aria-label="Foto voor ${esc(n)}">${avHTML(n)}</button><b style="padding:0 4px">${esc(n)}</b><button data-delp="${i}" style="min-height:34px;padding:2px 10px" aria-label="Verwijder ${esc(n)}">✕</button></span>`).join('');
   document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));
   $('modeinfo').textContent={begin:'Vanaf de eerste seconde.',intro:'Vanaf 0:30, de DJ-intro overgeslagen.',mid:'Ergens midden in de plaat, rond de drop. Sneller en lastiger!'}[S.mode];
-  $('stealon').checked=!!S.steal;
+  $('stealon').checked=!!S.steal;$('soundon').checked=S.sound!==false;
 
   if(S.deviceName&&!$('devices').children.length)$('devices').innerHTML=`<span class="muted">Gekozen: <b>${esc(S.deviceName)}</b></span>`;
   const ys=S.tracks.map(t=>t.year).filter(Boolean);
@@ -650,6 +672,7 @@ $('crewload').onclick=async e=>{const b=e.target;b.disabled=true;b.textContent='
 $('gmodes').onclick=e=>{const m=e.target.closest('button')?.dataset.gm;if(m){S.gm=m;save();render()}};
 $('modes').onclick=e=>{const m=e.target.closest('button')?.dataset.mode;if(m){S.mode=m;save();render()}};
 $('stealon').onchange=e=>{S.steal=e.target.checked;save()};
+$('soundon').onchange=e=>{S.sound=e.target.checked;save();if(S.sound){unlockAudio();sfx('horn')}};
 let avFor=null;
 $('avfile').onchange=e=>{const f=e.target.files[0];if(!f||avFor==null)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),m=Math.min(img.width,img.height);x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,96,96);S.av[S.names[avFor]]=c.toDataURL('image/jpeg',.7);URL.revokeObjectURL(img.src);save();render()};img.src=URL.createObjectURL(f);e.target.value=''};
 $('stealgo').onclick=finalize;
