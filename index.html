@@ -479,6 +479,7 @@ async function play(){
     status('');$('stage').classList.add('playing');
   }catch(e){status(e.message,1)}
 }
+async function resumeMusic(){try{await api('/me/player/play'+dq(),{method:'PUT'});$('stage').classList.add('playing')}catch(e){}}
 async function stop(){$('stage').classList.remove('playing');try{await api('/me/player/pause'+dq(),{method:'PUT'})}catch(e){}}
 async function fwd(){try{const p=await api('/me/player');await api('/me/player/seek?position_ms='+((p?.progress_ms||0)+30000)+(S.device?'&device_id='+encodeURIComponent(S.device):''),{method:'PUT'})}catch(e){status(e.message,1)}}
 
@@ -528,8 +529,12 @@ async function finalize(){
     if(r.cards.length>=S.goal)g.winner=r.name}
   g.log.push({p:g.turn,c:g.cur,ok:g.ok,s:g.stealer,so:g.stoleOk});
   const L=(g.ok||g.stoleOk)?WIN:LOSE;g.word=L[0];
-  g.phase='reveal';save();stop();
-  if(S.sound!==false&&AC&&BUF.riser){sfx('riser');await suspense(2900);render();revealSounds()}else{render();revealSounds()}
+  g.phase='reveal';save();
+  const withFx=S.sound!==false&&AC&&BUF.riser;
+  if(withFx){await stop();sfx('riser');await suspense(2900);render();revealSounds();
+    // muziek weer aan zodat Spotify op de iPhone niet in slaap valt
+    setTimeout(()=>{if(S.g&&S.g.phase==='reveal')resumeMusic()},g.winner?7000:g.bonus?5200:2400)}
+  else{render();revealSounds()}
 }
 function recapData(){const g=S.g,P=g.players,era=y=>y<=2010?'Sneakerz-tijd (t/m 2010)':y<=2014?'Big Room (2011–2014)':'Daarna (2015–nu)';
   const st=P.map(()=>({ok:0,n:0,steal:0,own:0,era:{}}));
@@ -654,7 +659,7 @@ $('restartno').onclick=()=>{$('restartask').hidden=true};
 $('restartyes').onclick=()=>{$('restartask').hidden=true;stop();S.g=null;save();render();document.querySelector('[data-tab=game]').click();status('Nieuw spel: druk op Drop de eerste plaat')};
 $('gorestart').onclick=()=>{document.querySelector('[data-tab=scores]').click();$('restartask').hidden=false;$('restartask').scrollIntoView({behavior:'smooth',block:'center'})};
 
-$('nextturn').onclick=()=>{if(replaying){replaying=false;stop()}$('replay').textContent='▶ Nog eens luisteren';nextTurn()};
+$('nextturn').onclick=()=>{replaying=false;$('replay').textContent='▶ Nog eens luisteren';nextTurn()};
 $('coin').onclick=()=>{const g=S.g;g.players[g.turn].coins++;g.coined=true;save();render();status('+1 munt voor '+g.players[g.turn].name)};
 $('trade').onclick=()=>{const g=S.g;if(!g||g.winner)return;const p=g.players[g.turn];
   if(p.coins<3)return status(p.name+' heeft nog geen 3 munten.',1);
