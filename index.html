@@ -184,7 +184,7 @@ nav button[aria-current=true]{background:var(--lime);color:var(--ink)}
       <img id="art" alt="">
       <img id="crewposter" alt="" hidden style="display:block;width:100%;height:auto;max-height:22vh;object-fit:cover;border-radius:14px;margin:6px 0 4px;box-shadow:none">
       <div class="y" id="ryear"></div>
-      <div id="rown" hidden><span class="tag">★ Eigen werk</span></div>
+      <div id="rown" hidden><span class="tag" id="rowntag">★ Eigen werk</span></div>
       <div id="story" hidden style="text-align:left;background:#fff;border-left:4px solid var(--pink);border-radius:10px;padding:8px 12px;margin:8px 0 2px;font-size:14px;line-height:1.35">
         <div id="storytxt" style="white-space:pre-wrap"></div>
         <textarea id="storyedit" hidden rows="3" placeholder="Bijv. gemaakt op zolder in 2010, eerste keer gedraaid op…" style="width:100%;font:inherit;font-size:16px;border:1px solid #ccc;border-radius:8px;padding:8px;margin-top:4px"></textarea>
@@ -321,6 +321,10 @@ D.push(
  {artist:'Bass Robbers & Toby Traxx ft. Ace Wilder',title:'Place My Hands',year:0,uri:'spotify:track:3EvViH6JhcN6mtCWZsvYkX',own:1},
  {artist:'Toby Traxx',title:'The Game',year:0,uri:'spotify:track:4oRuNTqhFIz2eKuCcsR0OT',own:1}
 );
+// geschreven door Toby Traxx (Toby Jacob) — jaar komt uit Spotify
+[['Yves V','I Want You'],['Sjaak','Trompetisto'],['Zombic','Human Error'],['LUNAX','ABC'],['Polar Inc.','Eyes off You'],['Yves V','Imagine Me & You'],
+ ['Andrew Rayel','Silver Lining'],['AFROJACK','Awake Tonight'],['Armin van Buuren','Tell Me Why'],['Scorz','Love Like We\'re Dying'],['Andrew Rayel','Wild Feelings']]
+ .forEach(([artist,title])=>D.push({artist,title,year:0,own:1,act:'tt',pen:1}));
 D.forEach(t=>{if(/sick individuals|bass robbers|toby traxx|multiplayers/i.test(t.artist+t.title))t.own=1});
 
 const SCOPES='user-modify-playback-state user-read-playback-state';
@@ -333,6 +337,7 @@ let S={clientId:'',tok:null,device:null,deviceName:'',goal:10,offset:0,names:[],
 try{const old=JSON.parse(localStorage.getItem('edmh1')||'null');if(old&&!localStorage.getItem(KEY))for(const k of ['clientId','tok','device','deviceName','names','goal','offset'])if(old[k]!=null)S[k]=old[k]}catch(e){}
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 if(S.g&&!S.g.list)S.g=null;
+{const have=new Set(S.tracks.map(t=>(t.artist+'|'+t.title).toLowerCase()));D.forEach(t=>{if(!have.has((t.artist+'|'+t.title).toLowerCase()))S.tracks.push({...t})})}
 if(S.g&&!S.g.log)S.g.log=[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 S.av=S.av||{};S.gm=S.gm||'solo';if(!S.room)S.room=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');S.mode=S.mode||(S.offset?'intro':'begin');if(S.steal==null)S.steal=true;
@@ -355,7 +360,7 @@ function suspense(ms){return new Promise(res=>{const el=$('suspense'),c=$('susco
 const storyKey=t=>t.uri||(t.artist+'|'+t.title).toLowerCase();
 let coverFor=null;
 function coverColor(t){if(coverFor===t.img)return;coverFor=t.img;const el=$('reveal');
-  const act=t.own?ACT(t.artist):null,src=act?'crew/'+act+'.jpg':t.img;
+  const act=t.own?(t.act||ACT(t.artist)):null,src=act?'crew/'+act+'.jpg':t.img;
   if(!src){el.style.setProperty('--cover','#c6ff00');return}
   const im=new Image();im.crossOrigin='anonymous';
   im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(im,0,0,24,24);
@@ -614,10 +619,10 @@ function render(){
     $('bword').textContent=(g.ok||g.stoleOk)?'BIEM!':'BOE!';$('bsub').hidden=g.ok||g.stoleOk;
     $('art').src=t.img||'';$('art').style.visibility=t.img?'visible':'hidden';
     $('ryear').textContent=t.year;$('rtitle').textContent=t.title;$('rartist').textContent=t.artist;
-    $('rown').hidden=!t.own;
+    $('rown').hidden=!t.own;$('rowntag').textContent=t.pen?'✍ Pen van Toby Traxx':'★ Eigen werk';
     {const k=storyKey(t),st=(S.stories||{})[k]||'';$('story').hidden=!t.own;$('storytxt').textContent=st;$('storytxt').hidden=!st;
      if(document.activeElement!==$('storyedit')){$('storyedit').hidden=true;$('storybtn').textContent=st?'✎ Aanpassen':'✎ Verhaal toevoegen'}}
-    coverColor(t);const act=t.own?ACT(t.artist):null;$('crewposter').hidden=!act;if(act)$('crewposter').src='crew/'+act+'.jpg';$('art').style.display=act?'none':'';
+    coverColor(t);const act=t.own?(t.act||ACT(t.artist)):null;$('crewposter').hidden=!act;if(act)$('crewposter').src='crew/'+act+'.jpg';$('art').style.display=act?'none':'';
     const thief=g.stealer!=null?g.players[g.stealer].name:null;
     $('rverdict').textContent=g.ok?'Kaart is voor '+p.name+(g.winner?' — en dat is de winst!':'')+(thief?' ('+thief+' stal tevergeefs)':''):g.stoleOk?thief+' jat de kaart van '+p.name+'!'+(g.winner?' En wint!':''):'Kaart gaat terug de krat in.'+(thief?' Ook '+thief+' zat ernaast.':'');
     $('rbonus').hidden=!g.bonus;
