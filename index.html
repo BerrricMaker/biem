@@ -337,7 +337,8 @@ function avHTML(name,big){const a=ACT(name),v=S.av[name]||(a?'crew/'+a+'.jpg':nu
 /* ---------- geluid: Higgsfield-effecten + MC Holden ---------- */
 const SFX=['riser','horn','boo','siren','heist','cheer','v_intro','v_biem','v_boe','v_steal','v_own','v_champ','v_next'];
 let AC=null;const BUF={};
-function unlockAudio(){if(AC){AC.resume?.();return}
+function unlockAudio(){try{if(navigator.audioSession)navigator.audioSession.type='transient'}catch(e){}
+  if(AC){AC.resume?.();return}
   try{AC=new (window.AudioContext||window.webkitAudioContext)();
     const k=AC.createBufferSource();k.buffer=AC.createBuffer(1,1,22050);k.connect(AC.destination);k.start(0);
     SFX.forEach(n=>fetch('sfx/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(d=>BUF[n]=d).catch(()=>{}))}catch(e){}}
@@ -535,9 +536,8 @@ async function finalize(){
   const L=(g.ok||g.stoleOk)?WIN:LOSE;g.word=L[0];
   g.phase='reveal';save();
   const withFx=S.sound!==false&&AC&&BUF.riser;
-  if(withFx){await stop();sfx('riser');await suspense(2900);render();revealSounds();
-    // muziek weer aan zodat Spotify op de iPhone niet in slaap valt
-    setTimeout(()=>{if(S.g&&S.g.phase==='reveal')resumeMusic()},g.winner?7000:g.bonus?5200:2400)}
+  // muziek blijft spelen (iOS zet Spotify zachter tijdens de effecten), zo valt Spotify nooit in slaap
+  if(withFx){sfx('riser');await suspense(2900);render();revealSounds()}
   else{render();revealSounds()}
 }
 function recapData(){const g=S.g,P=g.players,era=y=>y<=2010?'Sneakerz-tijd (t/m 2010)':y<=2014?'Big Room (2011–2014)':'Daarna (2015–nu)';
