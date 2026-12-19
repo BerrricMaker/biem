@@ -316,7 +316,7 @@ D.forEach(t=>{if(/sick individuals|bass robbers|toby traxx|multiplayers/i.test(t
 const SCOPES='user-modify-playback-state user-read-playback-state';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const REDIRECT=location.origin+location.pathname;
+const REDIRECT=location.origin+location.pathname.replace(/index\.html$/,'');
 const KEY='biem1';
 
 let S={clientId:'',tok:null,device:null,deviceName:'',goal:10,offset:0,names:[],tracks:D.map(t=>({...t})),g:null};
