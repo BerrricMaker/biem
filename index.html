@@ -277,6 +277,10 @@ nav button[aria-current=true]{background:var(--lime);color:var(--ink)}
     <div class="deck" id="decklist"></div>
     <button id="resetdeck" style="margin-top:10px">Standaardkrat terug</button>
   </div>
+  <div class="card step" style="text-align:center">
+    <button id="reloadapp" class="lime" style="width:100%">↻ App vernieuwen</button>
+    <p class="muted" style="margin:8px 0 0">Haalt de nieuwste versie op. Je spel en instellingen blijven bewaard.</p>
+  </div>
 </section>
 </main>
 
@@ -692,6 +696,7 @@ const addT=async()=>{const q=$('newq').value.trim();if(!q)return;
     S.tracks.push({artist,title:it.name,year:year||2015,uri:it.uri,img:it.album?.images?.[1]?.url||'',own:/sick individuals|bass robbers|toby traxx|multiplayers/i.test(artist)?1:0});
     $('newq').value='';save();render();status('In de krat: '+it.name+' ('+year+'). Check het jaar even.')}catch(e){status(e.message,1)}};
 $('addtrack').onclick=addT;$('newq').onkeydown=e=>{if(e.key==='Enter')addT()};
+$('reloadapp').onclick=()=>{location.replace(location.origin+location.pathname.replace(/index\.html$/,'')+'?v='+Date.now())};
 $('resetdeck').onclick=()=>{if(S.g&&!S.g.winner)return status('Kan als er geen spel bezig is.',1);S.tracks=D.map(t=>({...t}));save();render()};
 
 handleRedirect().then(()=>{render();if(!S.tok)document.querySelector('[data-tab=setup]').click()});
