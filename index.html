@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c6ff00">
+<title>BIEM!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--lime:#c6ff00;--ink:#0b0b0b;--pink:#ff2d7a;--paper:#f4ffe0;--grey:#2a2a2a;--ok:#c6ff00;--bad:#ff2d7a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--ink);color:#fff;font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+body{padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{margin:0;line-height:.95;font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.5px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:999px;min-height:48px;padding:10px 20px;background:var(--grey);font-weight:900;text-transform:uppercase;letter-spacing:.5px;transition:transform .08s}
+button:active{transform:scale(.96)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+button:disabled{opacity:.35;cursor:default}
+input{font-size:16px;background:#1a1a1a;border:2px solid #333;border-radius:14px;padding:12px 14px;width:100%}
+a{color:var(--lime)}
+.lime{background:var(--lime);color:var(--ink)}
+.pink{background:var(--pink);color:#fff}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:#9a9a9a;font-size:14px}
+.card{background:#151515;border-radius:24px;padding:20px;margin-top:14px;border:1px solid #222}
+.av{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--pink);color:#fff;font:400 18px/1 Anton,sans-serif;overflow:hidden;flex:none;vertical-align:middle}
+.av img{width:100%;height:100%;object-fit:cover}
+.av.big{width:52px;height:52px;font-size:26px;box-shadow:0 0 0 3px var(--lime)}
+#gmodes button[aria-pressed=true],#modes button[aria-pressed=true]{background:var(--lime);color:var(--ink)}
+.rc{background:#151515;border-radius:18px;padding:14px 16px;margin-top:10px}
+.rc b{color:var(--lime);font:400 22px/1.1 Anton,sans-serif;display:block;margin-bottom:4px}
+.tag{display:inline-block;background:var(--pink);color:#fff;font:900 11px/1 Archivo;letter-spacing:1px;padding:5px 8px;border-radius:6px;text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--lime);color:var(--ink);padding-top:env(safe-area-inset-top);position:relative;overflow:hidden}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:10px 12px}
+.logo{font:400 44px/0.85 Anton,Impact,sans-serif;transform:skew(-8deg);letter-spacing:-1px}
+.logo span{color:var(--pink);-webkit-text-stroke:2px var(--ink)}
+nav{display:flex;gap:4px;background:var(--ink);border-radius:999px;padding:4px}
+nav button{background:transparent;min-height:40px;padding:6px 12px;color:#bbb;font-size:13px}
+nav button[aria-current=true]{background:var(--lime);color:var(--ink)}
+.ticker{background:var(--ink);color:var(--lime);white-space:nowrap;overflow:hidden;font:400 15px/1 Anton,sans-serif;letter-spacing:2px;padding:7px 0}
+.ticker div{display:inline-block;animation:tick 28s linear infinite;padding-left:100%}
+@keyframes tick{to{transform:translateX(-100%)}}
+</style>
+<header>
+  <div class="wrap"><div class="logo">BIEM<span>!</span></div>
+  <nav><button data-tab="game" aria-current="true">Spel</button><button data-tab="scores">Stand</button><button data-tab="setup">⚙</button></nav></div>
+  <div class="ticker" aria-hidden="true"><div>DIRTY DUTCH ✦ SNEAKERZ MUZIK ✦ NOPE IS DOPE ✦ SICK INDIVIDUALS ✦ BASS ROBBERS ✦ TOBY TRAXX ✦ MULTIPLAYERS ✦ 2006 → NU ✦ RAAD HET JAAR ✦ LEG DE KAART ✦ BIEM! ✦</div></div>
+</header>
+
+<main class="wrap">
+<style>
+#status{margin-top:12px;padding:12px 16px;border-radius:16px;background:#1d1d1d;font-size:14px;display:none;border-left:5px solid var(--lime)}
+#status.show{display:block}#status.err{border-color:var(--pink);background:#2a0f18}
+.hero{text-align:center;padding:30px 6px 10px}
+.hero h2{font-size:clamp(56px,16vw,110px);color:var(--lime);transform:skew(-6deg)}
+.hero p{font-size:18px;margin:14px auto 22px;max-width:30em;color:#ddd}
+.big{font-size:20px;min-height:56px;padding:12px 30px}
+.turn{display:flex;justify-content:space-between;align-items:end;gap:10px;margin-top:10px;flex-wrap:wrap}
+.turn h2{font-size:clamp(34px,6vh,52px);color:#fff;transform:skew(-6deg)}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pills span{background:#1d1d1d;border-radius:999px;padding:6px 12px;font-weight:900;font-size:14px}
+.pills b{color:var(--lime)}
+.stage{position:relative;display:grid;place-items:center;margin:6px 0 0;min-height:min(240px,30vh)}
+.eq{position:absolute;inset:auto 0 6px;display:flex;align-items:flex-end;justify-content:center;gap:5px;height:80px;opacity:.25;transition:opacity .3s}
+.eq i{width:9px;background:var(--lime);border-radius:4px;height:12%;transform-origin:bottom}
+.playing .eq{opacity:1}
+.playing .eq i{animation:eq .9s ease-in-out infinite alternate}
+@keyframes eq{0%{height:10%}50%{height:var(--h)}100%{height:20%}}
+.vinyl{position:relative;width:min(56vw,28vh,240px);aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 2px,#1b1b1b 3px 4px);box-shadow:0 20px 60px #0009,0 0 0 6px #000}
+.vinyl::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 40deg,#ffffff14 60deg,transparent 80deg 220deg,#ffffff10 240deg,transparent 260deg)}
+.label{position:absolute;inset:32%;border-radius:50%;background:var(--lime);color:var(--ink);display:grid;place-items:center;font:400 34px/1 Anton,sans-serif;overflow:hidden}
+.label img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.playing .vinyl{animation:spin 1.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;position:relative;z-index:2}
+.tl{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.slot{min-height:42px;border:2px dashed #444;background:transparent;color:#888;font-size:14px;border-radius:16px}
+.slot.sel{border:2px solid var(--lime);background:var(--lime);color:var(--ink);animation:pop .25s}
+@keyframes pop{50%{transform:scale(1.04)}}
+.yc{display:flex;gap:14px;align-items:center;background:var(--paper);color:var(--ink);border-radius:16px;padding:7px 14px}
+.yc b{font:400 28px/1 Anton,sans-serif;width:2.4em;flex:none}
+.yc span{font-size:14px;line-height:1.25;font-weight:700}
+.yc.new{background:var(--lime);animation:pop .5s}
+.yc.own{box-shadow:inset 0 0 0 3px var(--pink)}
+</style>
+<div id="status" role="status"></div>
+
+<section id="tab-game">
+  <div id="needsetup" class="hero" hidden>
+    <h2>EERST<br>KOPPELEN</h2>
+    <p>Log in met Spotify, kies je telefoon als speaker en zet de crew erin.</p>
+    <button class="lime big" data-tab="setup">Naar instellingen</button>
+  </div>
+  <div id="startbox" class="hero" hidden>
+    <h2>BIEM<span style="color:var(--pink)">!</span></h2>
+    <p>Hitster voor de Dirty Dutch-generatie. Van Sneakerz MUZIK en Nope is Dope tot nu, mét Sick Individuals, Bass Robbers, Toby Traxx en Multiplayers ertussen. Iedereen krijgt één startkaart, wie het eerst <b id="goal1" style="color:var(--lime)"></b> kaarten heeft, wint.</p>
+    <div class="row" id="gmodes" style="justify-content:center;margin:-6px 0 18px"><button data-gm="solo">👤 Individueel</button><button data-gm="team">👥 Teams</button></div>
+    <p class="muted" id="gminfo" style="margin:-8px auto 18px;max-width:28em"></p>
+    <button class="lime big" id="newgame">Drop de eerste plaat</button>
+
+    <div id="loadbar" style="margin:18px auto 0;max-width:320px;height:10px;border-radius:5px;background:#222;overflow:hidden" hidden><div style="height:100%;width:0;background:var(--lime);transition:width .2s"></div></div>
+  </div>
+  <div id="play" hidden>
+    <div class="turn"><div style="display:flex;gap:12px;align-items:center"><span class="av big" id="whoav"></span><div><p class="muted" style="margin:0">Aan de beurt</p><h2 id="who"></h2></div></div>
+      <div class="pills"><span>🃏 <b id="mcards"></b></span><span>🪙 <b id="mcoins"></b></span><span>📦 <b id="mdeck"></b></span></div></div>
+    <div class="stage" id="stage">
+      <div class="eq" id="eq"></div>
+      <div class="vinyl"><div class="label" id="label">?</div></div>
+    </div>
+    <div class="ctl">
+      <button class="lime big" id="playbtn">▶ Draai</button>
+      <button id="fwd">+30s</button>
+      <button id="stop">■</button>
+    </div>
+    <p style="text-align:center;margin:4px 0 0"><button id="gorestart" style="background:transparent;min-height:36px;color:#888;font-size:13px">↺ Herstarten</button></p>
+    <div id="placebox" class="card">
+      <h3 style="font-size:30px">WAAR HOORT DEZE?</h3>
+      <p class="muted" style="margin:6px 0 0">Tik de plek in je tijdlijn en leg 'm neer.</p>
+      <div class="tl" id="tl"></div>
+      <button class="lime big" id="place" style="width:100%;margin-top:14px" disabled>Leg neer</button>
+    </div>
+    <div id="stealbox" class="card" hidden style="border:2px solid var(--pink)">
+      <h3 style="font-size:34px;color:var(--pink)">STEEL-RONDE!</h3>
+      <p style="margin:6px 0 0" id="stealtxt"></p>
+      <p class="muted" style="margin:6px 0 0">① Wie steelt? ② Waar hoort hij dan echt? ③ Steel!</p>
+      <div class="row" id="stealers" style="margin-top:12px"></div>
+      <div class="tl" id="stealtl"></div>
+      <button class="pink big" id="stealgo" style="width:100%;margin-top:14px" hidden disabled>Steel! (−1 🪙)</button>
+      <button id="nosteal" style="width:100%;margin-top:8px">Niemand steelt → onthul</button>
+    </div>
+  </div>
+</section>
+
+<style>
+#reveal{position:fixed;inset:0;z-index:50;background:#000d;display:grid;place-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom));overflow-y:auto;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#reveal[hidden]{display:none}
+.rv{width:min(100%,440px);text-align:center;position:relative}
+.burst{position:relative;margin:0 auto -18px;width:min(62vw,30vh,260px);aspect-ratio:1;display:grid;place-items:center;animation:boom .55s cubic-bezier(.2,1.6,.4,1)}
+.burst svg{position:absolute;inset:0;width:100%;height:100%;animation:rot 8s linear infinite}
+.burst b{position:relative;font:400 clamp(46px,9vh,84px)/1 Anton,sans-serif;transform:skew(-8deg) rotate(-6deg);-webkit-text-stroke:3px var(--ink)}
+.ok .burst svg{fill:var(--lime)}.ok .burst b{color:#fff}
+.no .burst svg{fill:var(--pink)}.no .burst b{color:var(--ink);-webkit-text-stroke:0}
+@keyframes boom{0%{transform:scale(.2) rotate(-20deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes rot{to{transform:rotate(360deg)}}
+.flip{background:var(--paper);color:var(--ink);border-radius:22px;padding:12px 16px 14px;position:relative;animation:up .5s .15s both cubic-bezier(.2,1.3,.4,1)}
+@keyframes up{0%{transform:translateY(60px) rotateX(70deg);opacity:0}100%{transform:none;opacity:1}}
+.flip img{width:min(84px,11vh);height:min(84px,11vh);border-radius:12px;object-fit:cover;margin-top:-44px;box-shadow:0 10px 30px #0008;background:#222}
+.flip .y{font:400 clamp(48px,9vh,76px)/1 Anton,sans-serif;margin-top:2px}
+.flip button{min-height:44px}
+.flip .big{min-height:52px;font-size:18px}
+.flip h3{font:900 20px/1.2 Archivo,system-ui,sans-serif;margin-top:4px}
+.flip p{margin:4px 0 0;font-weight:700}
+</style>
+<div id="reveal" hidden>
+  <div class="rv" id="rvbox">
+    <div class="burst"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon id="star" points=""/></svg><b id="bword">BIEM!</b></div>
+    <p id="bsub" hidden style="margin:-6px 0 8px;font:400 22px/1 Anton,sans-serif;color:var(--pink);letter-spacing:1px">AAAAH FOUT!</p>
+    <div class="flip">
+      <img id="art" alt="">
+      <div class="y" id="ryear"></div>
+      <div id="rown" hidden><span class="tag">★ Eigen werk</span></div>
+      <h3 id="rtitle"></h3><p id="rartist"></p>
+      <p class="muted" id="rverdict" style="color:#555"></p>
+      <div id="rguess" style="margin-top:10px;font-size:14px"></div>
+      <p id="rbonus" hidden style="margin:8px 0 0;font-weight:900;color:var(--pink)">🚨 EIGEN WERK BONUS: +1 🪙</p>
+      <button id="replay" class="lime" style="width:100%;margin-top:10px">▶ Nog eens luisteren</button>
+      <button id="coin" style="width:100%;margin-top:6px;background:var(--ink);color:#fff">🪙 Titel + artiest goed? +1</button>
+      <button class="pink big" id="nextturn" style="width:100%;margin-top:6px">Volgende →</button>
+    </div>
+  </div>
+</div>
+
+<div id="done" class="hero" hidden>
+  <h2 id="winner"></h2>
+  <p>Kampioen van het weekend. Respect.</p>
+  <div id="recap" style="text-align:left"></div>
+  <button class="lime big" id="again">Nog een potje</button>
+</div>
+
+<section id="tab-scores" hidden>
+<style>
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;margin-top:20px;text-align:center}
+.podium div{border-radius:18px 18px 0 0;padding:12px 6px;color:var(--ink)}
+.podium h3{font-size:22px;overflow-wrap:anywhere}
+.podium .n{font:400 44px/1 Anton,sans-serif}
+.pl{background:#151515;border-radius:20px;padding:14px 16px;margin-top:10px}
+.pl h3{display:flex;justify-content:space-between;gap:8px;font-size:26px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips span{background:#262626;border-radius:8px;padding:3px 8px;font-weight:900;font-size:14px}
+.chips span.own{background:var(--pink)}
+</style>
+  <div class="podium" id="podium"></div>
+  <div id="standings"></div>
+  <button id="trade" style="width:100%;margin-top:14px">Ruil 3 🪙 voor een gratis kaart (speler aan de beurt)</button>
+  <div class="card" style="text-align:center">
+    <button id="restart" class="pink" style="width:100%">↺ Spel herstarten</button>
+    <div id="restartask" hidden style="margin-top:12px"><p style="margin:0 0 10px;font-weight:900">Huidige stand wissen en opnieuw beginnen?</p>
+      <div class="row" style="justify-content:center"><button id="restartyes" class="pink">Ja, herstart</button><button id="restartno">Nee</button></div></div>
+  </div>
+</section>
+
+<section id="tab-setup" hidden>
+<style>
+.code{background:#1a1a1a;padding:10px 12px;border-radius:12px;font-family:ui-monospace,monospace;font-size:14px;overflow-wrap:anywhere}
+.step h3{font-size:26px;color:var(--lime)}
+.step ol{padding-left:20px;margin:8px 0}
+.deck{max-height:420px;overflow:auto;margin-top:10px;font-size:14px}
+.deck div{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #222}
+.deck input{padding:6px;text-align:center;font-weight:900}
+.deck button{min-height:38px;padding:4px 12px}
+.chip{display:inline-flex;align-items:center;gap:6px}
+</style>
+  <div class="card step">
+    <h3>1 · SPOTIFY</h3>
+    <p class="muted" style="margin:6px 0">Redirect URI in je Spotify developer-app:</p>
+    <div class="row"><div class="code" id="redir" style="flex:1"></div><button id="copyredir">Kopieer</button></div>
+    <div class="row" style="margin-top:10px"><input id="clientid" placeholder="Client ID" autocomplete="off" style="flex:1"><button class="lime" id="login">Log in</button></div>
+    <p class="muted" id="loginstate"></p>
+  </div>
+  <div class="card step">
+    <h3>2 · SPEAKER</h3>
+    <p class="muted">Kies je telefoon. Geluid naar de box via Bluetooth of AirPlay.</p>
+    <button id="finddev">Zoek apparaten</button>
+    <div class="row" id="devices" style="margin-top:10px"></div>
+  </div>
+  <div class="card step">
+    <h3>3 · DE CREW</h3>
+    <p class="muted" style="margin:4px 0 10px">Spelers of teams (bijv. "Ray & Jim"). Tik op een rondje voor een foto.</p>
+    <div class="row"><input id="newplayer" placeholder="Naam of team" style="flex:1"><button class="lime" id="addplayer">+</button></div>
+    <input type="file" id="avfile" accept="image/*" hidden>
+    <div class="row" id="playerlist" style="margin-top:10px"></div>
+    <div class="row" style="margin-top:14px"><label for="goal" class="muted" style="flex:1">Kaarten om te winnen</label><input id="goal" inputmode="numeric" style="width:80px;text-align:center"></div>
+    <p class="muted" style="margin:14px 0 6px">Waar begint de plaat?</p>
+    <div class="row" id="modes"><button data-mode="begin">Begin</button><button data-mode="intro">Na de intro</button><button data-mode="mid">🔥 Drop-modus</button></div>
+    <p class="muted" style="margin:6px 0 0" id="modeinfo"></p>
+    <div class="row" style="margin-top:12px"><label class="muted" style="flex:1" for="stealon">Steel-ronde aan</label><input type="checkbox" id="stealon" style="width:28px;height:28px"></div>
+  </div>
+  <div class="card step">
+    <h3>4 · DE KRAT</h3>
+    <p class="muted" id="deckinfo"></p>
+    <div class="row"><input id="newq" placeholder="Artiest – titel toevoegen" style="flex:1"><button id="addtrack">+</button></div>
+    <p class="muted" style="margin:6px 0 0">Jaartallen kun je aanpassen: tik op het jaar. Roze = jullie eigen werk.</p>
+    <div class="card" style="background:#1d1d1d;margin:12px 0">
+      <b style="color:var(--pink)">★ CREW-PLATEN</b>
+      <p class="muted" style="margin:4px 0 8px" id="crewinfo">Sick Individuals, Bass Robbers, Toby Traxx en Multiplayers worden bij elk spel uit Spotify gehaald.</p>
+      <div class="row"><label for="crewN" class="muted" style="flex:1">Crew-platen per potje</label><input id="crewN" inputmode="numeric" style="width:80px;text-align:center"></div>
+      <button id="crewload" style="margin-top:10px">Crew nu ophalen</button>
+      <details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Bekijk en corrigeer de crew-platen</summary><div class="deck" id="crewlist"></div></details>
+    </div>
+    <div class="deck" id="decklist"></div>
+    <button id="resetdeck" style="margin-top:10px">Standaardkrat terug</button>
+  </div>
+</section>
+</main>
+
+<script>
+{
+/* jaartal 0 = laat Spotify het invullen (check het even in de krat) */
+const D=[
+// — de vroege jaren —
+['Bob Sinclar','Rock This Party (Everybody Dance Now)',2006],['Fedde Le Grand','Put Your Hands Up for Detroit',2006],
+['Ida Corr vs Fedde Le Grand','Let Me Think About It',2007],['Justice','D.A.N.C.E.',2007],['David Guetta','Love Is Gone',2007],['Sandy Rivera & Haze','Freak',2007],
+['Sidney Samson','Pump Up the Stereo',2008],['Ralvero','Party People',2008],['Eric Prydz','Pjanoo',2008],['Armin van Buuren','In and Out of Love',2008],
+// — Sneakerz MUZIK / Dirty Dutch —
+['Sidney Samson','Riverside',2009],['deadmau5','Strobe',2009],['David Guetta','Sexy Bitch',2009],
+['Afrojack','Take Over Control',2010],['Hardwell','Encoded',2010],['Swedish House Mafia','One',2010],['Avicii','Seek Bromance',2010],['Martin Solveig','Hello',2010],
+['Avicii','Levels',2011],['Nicky Romero','Toulouse',2011],['Quintino & Sandro Silva','Epic',2011],['Bingo Players','Cry (Just a Little)',2011],['Swedish House Mafia','Save the World',2011],['Knife Party','Internet Friends',2011],
+['Hardwell','Spaceman',2012],['Hardwell & Dannic','Kontiki',2012],['Hardwell','Apollo',2012],['Swedish House Mafia',"Don't You Worry Child",2012],['Zedd','Clarity',2012],
+['Martin Garrix','Animals',2013],['Showtek','Booyah',2013],['Nicky Romero','Symphonica',2013],['Dimitri Vegas & Like Mike','Mammoth',2013],['Oliver Heldens','Gecko',2013],['Avicii','Wake Me Up',2013],['Axwell & Sick Individuals','I Am',2013],['Dannic & Sick Individuals','Blueprint',2013],
+['Sick Individuals','Lost & Found',2014],['Sick Individuals','Wasting Moonlight',2014],['Afrojack','Ten Feet Tall',2014],['Deorro','Five Hours',2014],['W&W','Bigfoot',2014],['Tchami','Promesses',2014],
+// — daarna tot nu —
+['Major Lazer','Lean On',2015],['The Chainsmokers','Closer',2016],['Kungs','This Girl',2016],
+['Sick Individuals','Never Say Never',2017],['Martin Garrix','Scared to Be Lonely',2017],
+['Fisher','Losing It',2018],['Sick Individuals & Jewelz & Sparks','Reaction',2018],
+['Meduza','Piece of Your Heart',2019],['Sick Individuals & Justin Prime','Not Alone',2019],
+['Tungevaag & Sick Individuals','Miss You',2020],['Purple Disco Machine','Hypnotized',2020],
+['Fred again..',"Marea (We've Lost Dancing)",2021],['Acraze','Do It To It',2021],
+['Tungevaag & Sick Individuals','With My Friends',2022],['David Guetta',"I'm Good (Blue)",2022],
+['Mau P','Drugs from Amsterdam',2023],['Peggy Gou','(It Goes Like) Nanana',2023]
+].map(([artist,title,year])=>({artist,title,year}));
+// jullie eigen werk (vaste Spotify-links)
+D.push(
+ {artist:'Sick Individuals',title:'Over & Done (Bass Robbers Remix)',year:2010,uri:'spotify:track:637WnCKahGyeE98182Io1V',own:1},
+ {artist:'Bass Robbers & Toby Traxx ft. Ace Wilder',title:'Place My Hands',year:0,uri:'spotify:track:3EvViH6JhcN6mtCWZsvYkX',own:1},
+ {artist:'Toby Traxx',title:'The Game',year:0,uri:'spotify:track:4oRuNTqhFIz2eKuCcsR0OT',own:1}
+);
+D.forEach(t=>{if(/sick individuals|bass robbers|toby traxx|multiplayers/i.test(t.artist+t.title))t.own=1});
+
+const SCOPES='user-modify-playback-state user-read-playback-state';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const REDIRECT=location.origin+location.pathname;
+const KEY='biem1';
+
+let S={clientId:'',tok:null,device:null,deviceName:'',goal:10,offset:0,names:[],tracks:D.map(t=>({...t})),g:null};
+try{const old=JSON.parse(localStorage.getItem('edmh1')||'null');if(old&&!localStorage.getItem(KEY))for(const k of ['clientId','tok','device','deviceName','names','goal','offset'])if(old[k]!=null)S[k]=old[k]}catch(e){}
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+if(S.g&&!S.g.list)S.g=null;
+if(S.g&&!S.g.log)S.g.log=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+S.av=S.av||{};S.gm=S.gm||'solo';if(!S.room)S.room=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');S.mode=S.mode||(S.offset?'intro':'begin');if(S.steal==null)S.steal=true;
+const AVC=['#ff2d7a','#c6ff00','#3fd0ff','#ff9f1c','#b388ff','#ffffff'];
+function avHTML(name,big){const v=S.av[name];const i=[...name].reduce((a,c)=>a+c.charCodeAt(0),0)%AVC.length;
+  return `<span class="av${big?' big':''}" style="background:${AVC[i]};color:${i===1||i===5?'#0b0b0b':'#fff'}">${v?`<img src="${esc(v)}" alt="">`:esc([...name][0]?.toUpperCase()||'?')}</span>`}
+function siren(){try{const C=new (window.AudioContext||window.webkitAudioContext)(),o=C.createOscillator(),g=C.createGain();o.type='sawtooth';o.connect(g);g.connect(C.destination);g.gain.value=.12;
+  const t=C.currentTime;for(let k=0;k<3;k++){o.frequency.setValueAtTime(520,t+k*.5);o.frequency.linearRampToValueAtTime(1150,t+k*.5+.25);o.frequency.linearRampToValueAtTime(520,t+k*.5+.5)}
+  g.gain.setValueAtTime(.12,t+1.4);g.gain.linearRampToValueAtTime(0,t+1.6);o.start(t);o.stop(t+1.65)}catch(e){}}
+function status(msg,err){const s=$('status');s.textContent=msg||'';s.className=msg?('show'+(err?' err':'')):'';if(msg&&!err)setTimeout(()=>{if(s.textContent===msg)s.className=''},4000)}
+
+/* ---------- equalizer + starburst ---------- */
+$('eq').innerHTML=Array.from({length:22},(_,i)=>`<i style="--h:${30+Math.round(Math.abs(Math.sin(i*1.7))*70)}%;animation-delay:${(i%7)*-.13}s"></i>`).join('');
+$('star').setAttribute('points',Array.from({length:32},(_,i)=>{const r=i%2?34:50,a=i/32*Math.PI*2;return (50+r*Math.cos(a)).toFixed(1)+','+(50+r*Math.sin(a)).toFixed(1)}).join(' '));
+
+/* ---------- Spotify auth (PKCE) ---------- */
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function login(){
+  const id=$('clientid').value.trim();if(!id)return status('Plak eerst je Client ID.',1);
+  S.clientId=id;save();
+  const v=b64u(crypto.getRandomValues(new Uint8Array(48)));try{localStorage.setItem('biem_ver',v)}catch(e){}
+  const ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({response_type:'code',client_id:id,scope:SCOPES,code_challenge_method:'S256',code_challenge:ch,redirect_uri:REDIRECT});
+}
+async function tokenReq(body){
+  const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body)});
+  const j=await r.json();if(!r.ok)throw new Error(j.error_description||j.error||'Inloggen mislukt');
+  S.tok={a:j.access_token,r:j.refresh_token||S.tok?.r,e:Date.now()+(j.expires_in-60)*1000};save();
+}
+async function handleRedirect(){
+  const q=new URLSearchParams(location.search);
+  if(q.get('error'))status('Spotify weigerde: '+q.get('error'),1);
+  const code=q.get('code');history.replaceState(null,'',location.pathname);if(!code)return;
+  try{await tokenReq({grant_type:'authorization_code',code,redirect_uri:REDIRECT,client_id:S.clientId,code_verifier:localStorage.getItem('biem_ver')});status('Ingelogd bij Spotify ✓')}catch(e){status(e.message,1)}
+}
+async function token(){
+  if(!S.tok)throw new Error('Nog niet ingelogd bij Spotify (zie ⚙).');
+  if(Date.now()>S.tok.e)await tokenReq({grant_type:'refresh_token',refresh_token:S.tok.r,client_id:S.clientId});
+  return S.tok.a;
+}
+async function api(path,opt={}){
+  const r=await fetch('https://api.spotify.com/v1'+path,{...opt,headers:{Authorization:'Bearer '+await token(),'Content-Type':'application/json'}});
+  if(r.status===204||r.status===202)return null;
+  const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){}
+  if(!r.ok){const m=j?.error?.message||r.status;
+    if(/restricted/i.test(m))throw new Error('Dit apparaat laat zich niet besturen. Kies je telefoon onder ⚙ → Zoek apparaten.');
+    if(r.status===404)throw new Error('Geen actieve speaker. Open Spotify even en probeer opnieuw.');
+    if(r.status===429)throw new Error('Even rustig aan: Spotify vraagt om een paar seconden pauze.');
+    if(r.status===403)throw new Error('Spotify weigert ('+m+'). Check Premium en of je account in je developer-app staat.');
+    throw new Error('Spotify: '+m)}
+  return j;
+}
+const dq=()=>S.device?'?device_id='+encodeURIComponent(S.device):'';
+
+/* ---------- tracks ---------- */
+async function resolve(t){
+  if(t.uri&&t.year&&t.img!=null&&(t.dur||S.mode!=='mid'))return t;
+  if(t.uri){
+    const it=await api('/tracks/'+t.uri.split(':').pop());
+    t.img=it?.album?.images?.[1]?.url||it?.album?.images?.[0]?.url||'';t.dur=it?.duration_ms;
+    if(!t.year)t.year=+(it?.album?.release_date||'').slice(0,4)||2015;
+  }else{
+    const j=await api('/search?type=track&limit=1&q='+encodeURIComponent(t.title.replace(/[()]/g,'')+' '+t.artist.replace(/&|ft\.|vs/g,' ')));
+    const it=j?.tracks?.items?.[0];if(!it){t.missing=1;return t}
+    t.uri=it.uri;t.img=it.album?.images?.[1]?.url||it.album?.images?.[0]?.url||'';t.dur=it.duration_ms;
+    if(!t.year)t.year=+(it.album?.release_date||'').slice(0,4)||2015;
+  }
+  save();return t;
+}
+async function preload(){
+  const bar=$('loadbar'),fill=bar.firstElementChild;bar.hidden=false;let n=0;
+  const todo=S.tracks.filter(t=>!t.uri||!t.year||t.img==null);
+  const run=async()=>{while(todo.length){const t=todo.shift();try{await resolve(t)}catch(e){if(/pauze/.test(e.message)){todo.push(t);await sleep(2000)}}fill.style.width=Math.round(++n/(n+todo.length)*100)+'%'}};
+  await Promise.all([run(),run(),run()]);
+  bar.hidden=true;fill.style.width='0';
+  const miss=S.tracks.filter(t=>t.missing);
+  if(miss.length)status(miss.length+' nummer(s) niet gevonden op Spotify en overgeslagen: '+miss.map(t=>t.title).join(', '),1);
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+
+/* ---------- de crew: Sick Individuals, Bass Robbers, Toby Traxx, Multiplayers ---------- */
+const CREW=[{n:'Sick Individuals',id:'0XqFDQJjqW5PfhfBCb53LR'},{n:'Bass Robbers',id:'5JCzjpOyXhILHdSudw3DSs'},{n:'Toby Traxx',id:'4ksttgi0KHOen43fjWrLSK'},{n:'Multiplayers',id:'6Yaow6mYVj9yzRUT7ohBfb'}];
+async function apiRetry(path){for(let i=0;i<5;i++){try{return await api(path)}catch(e){if(/pauze/.test(e.message)){await sleep(2500*(i+1));continue}throw e}}}
+async function loadCrew(force,onProgress){
+  if(!force&&S.crew&&S.crew.v===2&&S.crew.at>Date.now()-12*36e5)return S.crew.list;
+  const ids=new Set(CREW.map(a=>a.id)),by={},count={};
+  // 1. alle releases per profiel: eigen albums/singles + releases waar jullie op staan (remixes)
+  const albums=new Map();
+  for(const a of CREW){count[a.n]=0;
+    for(const grp of ['album,single','appears_on']){
+      let url='/artists/'+a.id+'/albums?include_groups='+grp+'&limit=10&offset=0';
+      for(let page=0;url&&page<40;page++){
+        const j=await apiRetry(url);
+        for(const al of j?.items||[]){if(al.album_type!=='compilation'&&!albums.has(al.id))albums.set(al.id,al)}
+        url=j?.next?j.next.replace('https://api.spotify.com/v1',''):null;
+        onProgress?.('Releases zoeken… '+albums.size);
+      }
+    }
+  }
+  // 2. per release de tracks waar iemand van de crew op staat
+  const list=[...albums.values()];let done=0;
+  const take=(al,tracks)=>{
+    const year=+(al.release_date||'').slice(0,4);if(!year)return;
+    for(const t of tracks||[]){
+      const crewArt=t.artists.filter(x=>ids.has(x.id));
+      const remixBy=/remix|edit|bootleg|rework/i.test(t.name)&&CREW.some(c=>t.name.toLowerCase().includes(c.n.toLowerCase()));
+      if(!crewArt.length&&!remixBy)continue;
+      const key=(t.artists[0]?.name+'|'+t.name).toLowerCase().replace(/\s*-\s*(radio|extended|original|club|vip|edit|mix|instrumental|acoustic|dub).*$/,'').replace(/\((radio|extended|original|club)[^)]*\)/,'').trim();
+      const cur=by[key];
+      if(!cur||year<cur.year){
+        by[key]={artist:t.artists.map(x=>x.name).join(', '),title:t.name,year,uri:t.uri,dur:t.duration_ms,img:al.images?.[1]?.url||al.images?.[0]?.url||'',own:1};
+      }
+    }
+  };
+  const run=async()=>{while(list.length){const al=list.shift();
+    try{const j=await apiRetry('/albums/'+al.id+'/tracks?limit=50');take(al,j?.items)}catch(e){}
+    onProgress?.('Platen bekijken… '+(++done)+'/'+albums.size)}};
+  await Promise.all([run(),run(),run()]);
+  const out=Object.values(by).filter(t=>!/instrumental|acapella|a cappella|dj mix|mixed/i.test(t.title));
+  for(const t of out)for(const c of CREW)if((t.artist+t.title).toLowerCase().includes(c.n.toLowerCase()))count[c.n]++;
+  const keep=S.crew?.edits||{};for(const t of out)if(keep[t.uri])t.year=keep[t.uri];
+  S.crew={v:2,at:Date.now(),list:out,count,edits:keep};save();renderSetup();
+  return out;
+}
+
+/* ---------- playback ---------- */
+async function play(){
+  const g=S.g;if(!g)return;
+  try{status('Plaat pakken…');const t=await resolve(T(g.cur));
+    if(g.pos==null){const d=t.dur||210000;g.pos=S.mode==='intro'?30000:S.mode==='mid'?Math.round(d*(.3+Math.random()*.2)):0;save()}
+    const body=JSON.stringify({uris:[t.uri],position_ms:g.pos});
+    try{await api('/me/player/play'+dq(),{method:'PUT',body})}
+    catch(err){
+      const d=((await api('/me/player/devices'))?.devices||[]).filter(x=>!x.is_restricted);
+      const pick=d.find(x=>x.name===S.deviceName)||d.find(x=>x.is_active)||d.find(x=>/smartphone/i.test(x.type))||d[0];
+      if(!pick)throw new Error('Spotify op je telefoon slaapt. Open de Spotify-app even, ga terug en druk opnieuw op Draai.');
+      S.device=pick.id;S.deviceName=pick.name;save();
+      await api('/me/player/play'+dq(),{method:'PUT',body});
+    }
+    status('');$('stage').classList.add('playing');
+  }catch(e){status(e.message,1)}
+}
+async function stop(){$('stage').classList.remove('playing');try{await api('/me/player/pause'+dq(),{method:'PUT'})}catch(e){}}
+async function fwd(){try{const p=await api('/me/player');await api('/me/player/seek?position_ms='+((p?.progress_ms||0)+30000)+(S.device?'&device_id='+encodeURIComponent(S.device):''),{method:'PUT'})}catch(e){status(e.message,1)}}
+
+/* ---------- game ---------- */
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const T=i=>S.g.list[i];
+const sortCards=c=>c.sort((a,b)=>T(a).year-T(b).year);
+const draw=()=>S.g.deck.length?S.g.deck.pop():null;
+async function newGame(){
+  if(!S.names.length)return status('Zet eerst de crew erin (⚙).',1);
+  const b=$('newgame');b.disabled=true;b.textContent='Krat laden…';
+  try{await preload()}catch(e){status(e.message,1);b.disabled=false;b.textContent='Drop de eerste plaat';return}
+  let crew=[];try{crew=await loadCrew(false,m=>b.textContent=m)}catch(e){status('Crew-platen laden lukte niet: '+e.message,1)}
+  b.disabled=false;b.textContent='Drop de eerste plaat';
+  const base=S.tracks.filter(t=>!t.missing),have=new Set(base.map(t=>t.uri));
+  const extra=shuffle(crew.filter(t=>!have.has(t.uri))).slice(0,S.crewN??25);
+  const list=[...base,...extra].map(t=>({...t}));
+  S.g={list,players:S.names.map(n=>({name:n,cards:[],coins:2})),deck:shuffle(list.map((_,i)=>i)),turn:0,cur:null,phase:'play',slot:null,ok:null,newCard:null,winner:null,log:[]};
+  if(!S.room)S.room=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
+  S.g.players.forEach(p=>{const c=draw();if(c!=null)p.cards.push(c)});
+  nextCard();
+}
+function nextCard(){const g=S.g;g.rid=(g.rid||0)+1;g.gb={};g.cur=draw();g.phase='play';g.slot=null;g.ok=null;g.newCard=null;g.coined=false;g.pos=null;g.stealer=null;g.sslot=null;g.stoleOk=false;g.bonus=false;if(g.cur==null)g.winner=leader().name;save();render()}
+const leader=()=>[...S.g.players].sort((a,b)=>b.cards.length-a.cards.length||b.coins-a.coins)[0];
+function fits(cards,i,y){const lo=i>0?T(cards[i-1]).year:-Infinity,hi=i<cards.length?T(cards[i]).year:Infinity;return y>=lo&&y<=hi}
+function placeCard(){
+  const g=S.g;
+  const canSteal=S.steal&&g.players.some((q,k)=>k!==g.turn&&q.coins>0);
+  if(canSteal){g.phase='steal';const el=g.players.map((q,k)=>k!==g.turn&&q.coins>0?k:-1).filter(k=>k>=0);g.stealer=el.length===1?el[0]:null;g.sslot=null;save();render();setTimeout(()=>$('stealbox').scrollIntoView({behavior:'smooth',block:'start'}),50);return}
+  finalize();
+}
+let finalizing=false;
+async function finalize(){
+  if(finalizing)return;finalizing=true;
+  const btns=[$('place'),$('stealgo'),$('nosteal')];btns.forEach(b=>b.disabled=true);
+  finalizing=false;btns.forEach(b=>b.disabled=false);
+  const g=S.g,p=g.players[g.turn],cards=sortCards(p.cards.slice()),t=T(g.cur);
+
+  g.ok=fits(cards,g.slot,t.year);
+  let to=null;
+  if(g.ok)to=g.turn;
+  if(g.stealer!=null){const st=g.players[g.stealer];st.coins--;
+    g.stoleOk=!g.ok&&fits(cards,g.sslot,t.year);if(g.stoleOk)to=g.stealer}
+  if(to!=null){const r=g.players[to];r.cards.push(g.cur);sortCards(r.cards);g.newCard=g.cur;
+    if(t.own){r.coins++;g.bonus=true}
+    if(r.cards.length>=S.goal)g.winner=r.name}
+  g.log.push({p:g.turn,c:g.cur,ok:g.ok,s:g.stealer,so:g.stoleOk});
+  const L=(g.ok||g.stoleOk)?WIN:LOSE;g.word=L[0];
+  if(g.bonus)siren();
+  g.phase='reveal';save();stop();render();
+}
+function recapData(){const g=S.g,P=g.players,era=y=>y<=2010?'Sneakerz-tijd (t/m 2010)':y<=2014?'Big Room (2011–2014)':'Daarna (2015–nu)';
+  const st=P.map(()=>({ok:0,n:0,steal:0,own:0,era:{}}));
+  const missed=[];
+  for(const l of g.log){const t=g.list[l.c],a=st[l.p];a.n++;if(l.ok){a.ok++;a.era[era(t.year)]=(a.era[era(t.year)]||0)+1;if(t.own)a.own++}
+    if(l.so){st[l.s].steal++;st[l.s].era[era(t.year)]=(st[l.s].era[era(t.year)]||0)+1;if(t.own)st[l.s].own++}
+    if(!l.ok&&!l.so)missed.push(t.artist+' – '+t.title+' ('+t.year+')')}
+  const best=f=>{let k=-1,v=0;st.forEach((x,i)=>{const n=f(x);if(n>v){v=n;k=i}});return k<0?null:P[k].name+' ('+v+')'};
+  const eras=['Sneakerz-tijd (t/m 2010)','Big Room (2011–2014)','Daarna (2015–nu)'].map(e=>[e,best(x=>x.era[e]||0)]);
+  return{acc:P.map((p,i)=>[p.name,st[i].ok,st[i].n]),eras,steal:best(x=>x.steal),own:best(x=>x.own),missed:missed.slice(-6)}}
+function nextTurn(){const g=S.g;if(g.winner){g.phase='done';save();render();return}g.turn=(g.turn+1)%g.players.length;nextCard()}
+
+const WIN=['BIEM!'],LOSE=['BOE!'];
+function tlHTML(p,interactive,hl){
+  const cards=sortCards(p.cards);let h='';
+  const slot=i=>interactive?`<button class="slot${S.g.slot===i?' sel':''}" data-slot="${i}">${i===0?'↑ Ouder dan alles':i===cards.length?'↓ Nieuwer dan alles':'Hiertussen'}</button>`:'';
+  cards.forEach((c,i)=>{const t=T(c);h+=slot(i)+`<div class="yc${c===hl?' new':''}${t.own?' own':''}"><b>${t.year}</b><span>${esc(t.artist)}<br>${esc(t.title)}</span></div>`});
+  return h+slot(cards.length);
+}
+function render(){
+  const g=S.g,ready=!!S.tok&&S.names.length>0,live=g&&!g.winner;
+  $('needsetup').hidden=ready;
+  $('startbox').hidden=!ready||!!live||!!g?.winner;
+  $('goal1').textContent=S.goal;
+  document.querySelectorAll('#gmodes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gm===S.gm));
+  $('gminfo').textContent=(S.gm==='team'?'Teams: overleggen mag! ':'')+'Iedereen die niet aan de beurt is, roept hardop een jaartal. Bij de onthulling tik je aan wie het dichtstbij zat (+1 🪙) of precies goed had (+2 🪙).';
+  $('play').hidden=!ready||!live;
+  const stealing=live&&g.phase==='steal';
+  $('placebox').hidden=stealing;$('stealbox').hidden=!stealing;
+  if(stealing){const p=g.players[g.turn],cards=sortCards(p.cards.slice());
+    $('stealtxt').innerHTML='Denkt iemand dat <b>'+esc(p.name)+'</b> fout ligt? Kies wie steelt en leg de kaart op een andere plek in '+esc(p.name)+"'s tijdlijn.";
+    $('stealers').innerHTML=g.players.map((q,k)=>k===g.turn||q.coins<1?'':`<button data-stealer="${k}" style="display:inline-flex;gap:8px;align-items:center${g.stealer===k?';background:var(--pink)':''}">${avHTML(q.name)} ${esc(q.name)} · ${q.coins}🪙</button>`).join('');
+    let h='';const slot=i=>i===g.slot?`<div class="slot" style="display:grid;place-items:center;border-color:var(--lime);color:var(--lime)">← ${esc(p.name)} legde 'm hier</div>`:`<button class="slot${g.sslot===i?' sel':''}" data-sslot="${i}">${i===0?'↑ Ouder':i===cards.length?'↓ Nieuwer':'Hiertussen'}</button>`;
+    cards.forEach((c,i)=>{const t=T(c);h+=slot(i)+`<div class="yc${t.own?' own':''}"><b>${t.year}</b><span>${esc(t.artist)}<br>${esc(t.title)}</span></div>`});
+    $('stealtl').innerHTML=h+slot(cards.length);
+    $('stealgo').hidden=false;$('stealgo').disabled=g.stealer==null||g.sslot==null;$('stealgo').textContent=g.stealer==null?'① Kies wie steelt':g.sslot==null?'② Tik een plek in de tijdlijn':'Steel! (−1 🪙)';}
+  const showRev=g&&g.phase==='reveal'&&g.cur!=null;
+  $('reveal').hidden=!showRev;
+  $('done').hidden=!(g&&g.winner&&!showRev);
+  if(g?.winner){$('winner').innerHTML='🏆<br>'+esc(g.winner);
+    if(g.log){const r=recapData();$('recap').innerHTML=
+      `<div class="rc"><b>WIE WIST HET</b>${r.acc.map(([n,o,t])=>`<div style="display:flex;justify-content:space-between"><span>${esc(n)}</span><span>${o}/${t} goed</span></div>`).join('')}</div>`+
+      `<div class="rc"><b>KONING PER TIJDPERK</b>${r.eras.map(([e,w])=>`<div style="display:flex;justify-content:space-between;gap:8px"><span class="muted">${esc(e)}</span><span>${esc(w||'—')}</span></div>`).join('')}</div>`+
+      `<div class="rc"><b>MEESTERDIEF</b>${esc(r.steal||'Niemand jatte iets')}</div>`+
+      `<div class="rc"><b>KENT Z'N EIGEN WERK</b>${esc(r.own||'Niemand… pijnlijk')}</div>`+
+      (r.missed.length?`<div class="rc"><b>NIEMAND HERKENDE</b>${r.missed.map(m=>`<div>${esc(m)}</div>`).join('')}</div>`:'')}}
+  if(live&&g.cur!=null){
+    const p=g.players[g.turn];
+    $('who').textContent=p.name;$('whoav').outerHTML=avHTML(p.name,true).replace('class="av big"','class="av big" id="whoav"');$('mcards').textContent=p.cards.length+'/'+S.goal;$('mcoins').textContent=p.coins;$('mdeck').textContent=g.deck.length;
+    $('label').textContent='?';
+    $('tl').innerHTML=tlHTML(p,true);$('place').disabled=g.slot==null;
+  }
+  if(showRev){
+    const p=g.players[g.turn],t=T(g.cur);
+    $('rvbox').className='rv '+(g.ok?'ok':'no');
+    $('bword').textContent=(g.ok||g.stoleOk)?'BIEM!':'BOE!';$('bsub').hidden=g.ok||g.stoleOk;
+    $('art').src=t.img||'';$('art').style.visibility=t.img?'visible':'hidden';
+    $('ryear').textContent=t.year;$('rtitle').textContent=t.title;$('rartist').textContent=t.artist;
+    $('rown').hidden=!t.own;
+    const thief=g.stealer!=null?g.players[g.stealer].name:null;
+    $('rverdict').textContent=g.ok?'Kaart is voor '+p.name+(g.winner?' — en dat is de winst!':'')+(thief?' ('+thief+' stal tevergeefs)':''):g.stoleOk?thief+' jat de kaart van '+p.name+'!'+(g.winner?' En wint!':''):'Kaart gaat terug de krat in.'+(thief?' Ook '+thief+' zat ernaast.':'');
+    $('rbonus').hidden=!g.bonus;
+    g.gb=g.gb||{};
+    const others=g.players.map((q,k)=>({q,k})).filter(o=>o.k!==g.turn);
+    $('rguess').innerHTML=others.length?'<b>Wie riep het dichtstbij?</b><div class="row" style="justify-content:center;margin-top:6px">'+others.map(({q,k})=>{const v=g.gb[k]||0;return `<button data-gb="${k}" style="min-height:40px;padding:6px 12px;font-size:13px;${v?'background:var(--pink);color:#fff':'background:#e3eccf;color:var(--ink)'}">${esc(q.name)}${v?' +'+v+'🪙':''}</button>`}).join('')+'</div><p class="muted" style="margin:4px 0 0;color:#666;font-size:12px">1× tikken = dichtstbij +1 · 2× = precies goed +2 · 3× = weg</p>':'';
+    $('coin').disabled=!!g.coined;
+    $('nextturn').textContent=g.winner?'Naar de uitslag 🏆':'Volgende →';
+  }
+  renderStand();renderSetup();
+}
+function renderStand(){
+  const g=S.g;
+  if(!g){$('podium').innerHTML='';$('standings').innerHTML='<p class="muted" style="text-align:center;margin-top:30px">Nog geen spel bezig.</p>';return}
+  const ps=g.players.map((p,i)=>({...p,i})).sort((a,b)=>b.cards.length-a.cards.length||b.coins-a.coins);
+  const pod=[ps[1],ps[0],ps[2]],col=['#e8e8e8','var(--lime)','var(--pink)'],h=[110,150,80];
+  $('podium').innerHTML=pod.map((p,k)=>p?`<div style="background:${col[k]};min-height:${h[k]}px"><div class="n">${p.cards.length}</div>${avHTML(p.name,true)}<h3 style="margin-top:6px">${esc(p.name)}</h3></div>`:'<span></span>').join('');
+  $('standings').innerHTML=ps.map(p=>`<div class="pl"><h3><span>${avHTML(p.name)} ${esc(p.name)}${p.i===g.turn&&!g.winner?' <span class="tag" style="vertical-align:middle">aan de beurt</span>':''}</span><span>${p.cards.length}🃏 ${p.coins}🪙</span></h3><div class="chips">${sortCards(p.cards).map(c=>`<span class="${T(c).own?'own':''}" title="${esc(T(c).artist+' – '+T(c).title)}">${T(c).year}</span>`).join('')}</div></div>`).join('');
+}
+function renderSetup(){
+  $('redir').textContent=REDIRECT;
+  const a=document.activeElement;
+  if(a!==$('clientid'))$('clientid').value=S.clientId||'';
+  if(a!==$('goal'))$('goal').value=S.goal;
+  if(a!==$('crewN'))$('crewN').value=S.crewN??25;
+  if(S.crew?.count)$('crewinfo').textContent='Gevonden op Spotify: '+Object.entries(S.crew.count).map(([k,v])=>k+' '+v).join(' · ')+'. Per potje gaat er een willekeurige greep in de krat.';
+  $('loginstate').textContent=S.tok?'✓ Ingelogd':'Nog niet ingelogd';
+  $('playerlist').innerHTML=S.names.map((n,i)=>`<span style="display:inline-flex;align-items:center;gap:6px;background:#222;border-radius:999px;padding:4px 4px 4px 4px"><button data-avp="${i}" style="padding:0;min-height:0;background:none" aria-label="Foto voor ${esc(n)}">${avHTML(n)}</button><b style="padding:0 4px">${esc(n)}</b><button data-delp="${i}" style="min-height:34px;padding:2px 10px" aria-label="Verwijder ${esc(n)}">✕</button></span>`).join('');
+  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));
+  $('modeinfo').textContent={begin:'Vanaf de eerste seconde.',intro:'Vanaf 0:30, de DJ-intro overgeslagen.',mid:'Ergens midden in de plaat, rond de drop. Sneller en lastiger!'}[S.mode];
+  $('stealon').checked=!!S.steal;
+
+  if(S.deviceName&&!$('devices').children.length)$('devices').innerHTML=`<span class="muted">Gekozen: <b>${esc(S.deviceName)}</b></span>`;
+  const ys=S.tracks.map(t=>t.year).filter(Boolean);
+  $('deckinfo').textContent=S.tracks.length+' platen'+(ys.length?', '+Math.min(...ys)+'–'+Math.max(...ys):'')+'. Wijzigingen tellen vanaf het volgende spel.';
+  if(!(a&&a.closest&&a.closest('#crewlist')))$('crewlist').innerHTML=(S.crew?.list||[]).slice().sort((x,y)=>x.year-y.year).map(t=>`<div><input inputmode="numeric" data-cy="${esc(t.uri)}" value="${t.year}" aria-label="Jaar ${esc(t.title)}"><span>${esc(t.artist)} – ${esc(t.title)}</span><span></span></div>`).join('')||'<p class="muted">Nog niet opgehaald.</p>';
+  if(a&&a.closest&&a.closest('#decklist'))return;
+  $('decklist').innerHTML=S.tracks.map((t,i)=>({t,i})).sort((a,b)=>(a.t.year||9999)-(b.t.year||9999)).map(({t,i})=>`<div><input inputmode="numeric" data-year="${i}" value="${t.year||''}" placeholder="?" aria-label="Jaar ${esc(t.title)}"><span${t.own?' style="color:var(--pink);font-weight:900"':''}>${esc(t.artist)} – ${esc(t.title)}${t.missing?' <span class="muted">(niet gevonden)</span>':''}</span><button data-delt="${i}" aria-label="Verwijder">✕</button></div>`).join('');
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tab){for(const s of ['game','scores','setup'])$('tab-'+s).hidden=s!==b.dataset.tab;$('done').style.display=b.dataset.tab==='game'?'':'none';document.querySelectorAll('nav button').forEach(n=>n.setAttribute('aria-current',n.dataset.tab===b.dataset.tab));scrollTo(0,0);return}
+  if(b.dataset.slot!=null){S.g.slot=+b.dataset.slot;save();render();return}
+  if(b.dataset.gb!=null){const g=S.g,k=+b.dataset.gb,q=g.players[k];g.gb=g.gb||{};const old=g.gb[k]||0,nw=(old+1)%3;q.coins+=nw-old;g.gb[k]=nw;save();render();return}
+  if(b.dataset.stealer!=null){S.g.stealer=+b.dataset.stealer;save();render();return}
+  if(b.dataset.sslot!=null){S.g.sslot=+b.dataset.sslot;save();render();return}
+  if(b.dataset.avp!=null){avFor=+b.dataset.avp;$('avfile').click();return}
+  if(b.dataset.delp!=null){S.names.splice(+b.dataset.delp,1);save();render();return}
+  if(b.dataset.delt!=null){if(S.g&&!S.g.winner)return status('Verwijderen kan als er geen spel bezig is.',1);S.tracks.splice(+b.dataset.delt,1);save();render();return}
+  if(b.dataset.dev){S.device=b.dataset.dev;S.deviceName=b.dataset.name;save();$('devices').innerHTML=`<span class="muted">Gekozen: <b>${esc(S.deviceName)}</b></span>`;status('Speaker gekozen ✓');return}
+});
+$('decklist').addEventListener('change',e=>{const i=e.target.dataset.year;if(i==null)return;const y=parseInt(e.target.value);if(y>1950&&y<2100){S.tracks[i].year=y;save();status('Jaar aangepast ✓')}});
+$('newgame').onclick=newGame;$('again').onclick=()=>{S.g=null;save();render();newGame()};
+$('playbtn').onclick=play;$('stop').onclick=stop;$('fwd').onclick=fwd;
+$('place').onclick=placeCard;
+let replaying=false;
+$('replay').onclick=async()=>{const b=$('replay');if(replaying){replaying=false;b.textContent='▶ Nog eens luisteren';await stop();return}
+  replaying=true;b.textContent='■ Stop';await play();};
+$('restart').onclick=()=>{$('restartask').hidden=false};
+$('restartno').onclick=()=>{$('restartask').hidden=true};
+$('restartyes').onclick=()=>{$('restartask').hidden=true;stop();S.g=null;save();render();document.querySelector('[data-tab=game]').click();status('Nieuw spel: druk op Drop de eerste plaat')};
+$('gorestart').onclick=()=>{document.querySelector('[data-tab=scores]').click();$('restartask').hidden=false;$('restartask').scrollIntoView({behavior:'smooth',block:'center'})};
+
+$('nextturn').onclick=()=>{if(replaying){replaying=false;stop()}$('replay').textContent='▶ Nog eens luisteren';nextTurn()};
+$('coin').onclick=()=>{const g=S.g;g.players[g.turn].coins++;g.coined=true;save();render();status('+1 munt voor '+g.players[g.turn].name)};
+$('trade').onclick=()=>{const g=S.g;if(!g||g.winner)return;const p=g.players[g.turn];
+  if(p.coins<3)return status(p.name+' heeft nog geen 3 munten.',1);
+  const c=draw();if(c==null)return status('Krat is leeg.',1);
+  p.coins-=3;p.cards.push(c);sortCards(p.cards);if(p.cards.length>=S.goal)g.winner=p.name;
+  save();render();status(p.name+' krijgt gratis: '+T(c).year+' · '+T(c).title)};
+$('login').onclick=login;
+$('copyredir').onclick=()=>navigator.clipboard?.writeText(REDIRECT).then(()=>status('Gekopieerd ✓'),()=>{});
+$('finddev').onclick=async()=>{try{const d=(await api('/me/player/devices'))?.devices||[];
+  $('devices').innerHTML=d.length?d.map(x=>x.is_restricted?`<button disabled>${esc(x.name)} · niet bestuurbaar</button>`:`<button data-dev="${esc(x.id)}" data-name="${esc(x.name)}">${esc(x.name)}</button>`).join(''):'<span class="muted">Niets gevonden. Open Spotify en speel kort iets af.</span>'}catch(e){status(e.message,1)}};
+const addP=()=>{const n=$('newplayer').value.trim();if(!n)return;S.names.push(n);$('newplayer').value='';save();render()};
+$('addplayer').onclick=addP;$('newplayer').onkeydown=e=>{if(e.key==='Enter')addP()};
+$('goal').onchange=e=>{S.goal=Math.max(3,parseInt(e.target.value)||10);save();render()};
+$('crewlist').addEventListener('change',e=>{const u=e.target.dataset.cy;if(!u)return;const y=parseInt(e.target.value);if(!(y>1950&&y<2100))return;const t=S.crew.list.find(x=>x.uri===u);if(t){t.year=y;S.crew.edits[u]=y;save();status('Jaar aangepast ✓')}});
+$('crewN').onchange=e=>{S.crewN=Math.max(0,parseInt(e.target.value)||0);save();render()};
+$('crewload').onclick=async e=>{const b=e.target;b.disabled=true;b.textContent='Ophalen…';try{const l=await loadCrew(true,m=>b.textContent=m);status(l.length+' crew-platen gevonden ✓')}catch(err){status(err.message,1)}b.disabled=false;b.textContent='Crew nu ophalen'};
+$('gmodes').onclick=e=>{const m=e.target.closest('button')?.dataset.gm;if(m){S.gm=m;save();render()}};
+$('modes').onclick=e=>{const m=e.target.closest('button')?.dataset.mode;if(m){S.mode=m;save();render()}};
+$('stealon').onchange=e=>{S.steal=e.target.checked;save()};
+let avFor=null;
+$('avfile').onchange=e=>{const f=e.target.files[0];if(!f||avFor==null)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),m=Math.min(img.width,img.height);x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,96,96);S.av[S.names[avFor]]=c.toDataURL('image/jpeg',.7);URL.revokeObjectURL(img.src);save();render()};img.src=URL.createObjectURL(f);e.target.value=''};
+$('stealgo').onclick=finalize;
+$('nosteal').onclick=()=>{S.g.stealer=null;S.g.sslot=null;finalize()};
+const addT=async()=>{const q=$('newq').value.trim();if(!q)return;
+  if(S.g&&!S.g.winner)return status('Toevoegen kan als er geen spel bezig is.',1);
+  try{const it=(await api('/search?type=track&limit=1&q='+encodeURIComponent(q)))?.tracks?.items?.[0];
+    if(!it)return status('Niets gevonden voor "'+q+'"',1);
+    const year=+(it.album?.release_date||'').slice(0,4);const artist=it.artists.map(a=>a.name).join(', ');
+    S.tracks.push({artist,title:it.name,year:year||2015,uri:it.uri,img:it.album?.images?.[1]?.url||'',own:/sick individuals|bass robbers|toby traxx|multiplayers/i.test(artist)?1:0});
+    $('newq').value='';save();render();status('In de krat: '+it.name+' ('+year+'). Check het jaar even.')}catch(e){status(e.message,1)}};
+$('addtrack').onclick=addT;$('newq').onkeydown=e=>{if(e.key==='Enter')addT()};
+$('resetdeck').onclick=()=>{if(S.g&&!S.g.winner)return status('Kan als er geen spel bezig is.',1);S.tracks=D.map(t=>({...t}));save();render()};
+
+handleRedirect().then(()=>{render();if(!S.tok)document.querySelector('[data-tab=setup]').click()});
+}
+</script>
+</body>
+</html>
